@@ -1,9 +1,11 @@
 'use client';
 
-import { useState, use } from 'react';
+import { useState } from 'react';
+import { useParams, useRouter } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
-import { Heart, ShoppingBag, ChevronLeft, ChevronRight, Share2 } from 'lucide-react';
+import { Heart, ShoppingBag, ChevronLeft, ChevronRight, Share2, Loader2 } from 'lucide-react';
+import { useSession } from 'next-auth/react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { trpc } from '@/lib/trpc/client';
@@ -24,28 +26,41 @@ interface ProductVariant {
   stock?: number;
 }
 
-interface ProductPageProps {
-  params: Promise<{ locale: string; slug: string }>;
-}
-
-export default function ProductPage({ params }: ProductPageProps) {
-  const { locale, slug } = use(params);
+export default function ProductPage() {
+  const { locale, slug } = useParams<{ locale: string; slug: string }>();
+  const router = useRouter();
+  const { data: session } = useSession();
+  const slugValue = typeof slug === 'string' ? slug : '';
+  const localeValue = (locale === 'tr' || locale === 'en') ? locale : 'tr';
   const [selectedVariantIndex, setSelectedVariantIndex] = useState(0);
   const [quantity, setQuantity] = useState(1);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
+  const [isFavoriteLoading, setIsFavoriteLoading] = useState(false);
   
   const { addItem, openCart } = useCartStore();
+  
+  const addToWishlist = trpc.user.addToWishlist.useMutation();
+  const removeFromWishlist = trpc.user.removeFromWishlist.useMutation();
 
   const { data: product, isLoading } = trpc.products.getBySlug.useQuery({
-    slug,
-    locale: locale as 'tr' | 'en',
+    slug: slugValue,
+    locale: localeValue as 'tr' | 'en',
   });
+
+  // Check if product is in wishlist
+  const { data: wishlistStatus, refetch: refetchIsInWishlist } = trpc.user.isInWishlist.useQuery(
+    { productId: product?._id || '' },
+    { enabled: !!session && !!product?._id }
+  );
+  
+  const isInWishlist = wishlistStatus?.isInWishlist;
 
   const t = locale === 'tr' ? {
     backToProducts: 'Ürünlere Dön',
     addToCart: 'Sepete Ekle',
     buyNow: 'Hemen Al',
     addToWishlist: 'Favorilere Ekle',
+    removeFromWishlist: 'Favorilerden Çıkar',
     share: 'Paylaş',
     description: 'Açıklama',
     specifications: 'Özellikler',
@@ -56,11 +71,13 @@ export default function ProductPage({ params }: ProductPageProps) {
     quantity: 'Adet',
     selectVariant: 'Varyant Seçin',
     notFound: 'Ürün bulunamadı',
+    loginToFavorite: 'Favorilere eklemek için giriş yapın',
   } : {
     backToProducts: 'Back to Products',
     addToCart: 'Add to Cart',
     buyNow: 'Buy Now',
     addToWishlist: 'Add to Wishlist',
+    removeFromWishlist: 'Remove from Wishlist',
     share: 'Share',
     description: 'Description',
     specifications: 'Specifications',
@@ -71,6 +88,30 @@ export default function ProductPage({ params }: ProductPageProps) {
     quantity: 'Quantity',
     selectVariant: 'Select Variant',
     notFound: 'Product not found',
+    loginToFavorite: 'Login to add to favorites',
+  };
+
+  const handleToggleFavorite = async () => {
+    if (!session) {
+      router.push(`/${localeValue}/giris?callbackUrl=/${localeValue}/urunler/${slugValue}`);
+      return;
+    }
+    
+    if (!product?._id) return;
+    
+    setIsFavoriteLoading(true);
+    try {
+      if (isInWishlist) {
+        await removeFromWishlist.mutateAsync({ productId: product._id });
+      } else {
+        await addToWishlist.mutateAsync({ productId: product._id });
+      }
+      refetchIsInWishlist();
+    } catch (error) {
+      console.error('Failed to toggle wishlist:', error);
+    } finally {
+      setIsFavoriteLoading(false);
+    }
   };
 
   const handleAddToCart = () => {
@@ -109,7 +150,7 @@ export default function ProductPage({ params }: ProductPageProps) {
         <div className="text-center py-20">
           <p className="text-muted-foreground">{t.notFound}</p>
           <Button asChild className="mt-4">
-            <Link href={`/${locale}/urunler`}>{t.backToProducts}</Link>
+            <Link href={`/${localeValue}/urunler`}>{t.backToProducts}</Link>
           </Button>
         </div>
       </div>
@@ -124,7 +165,7 @@ export default function ProductPage({ params }: ProductPageProps) {
     <div className="container mx-auto px-4 py-8">
       {/* Back Button */}
       <Link
-        href={`/${locale}/urunler`}
+        href={`/${localeValue}/urunler`}
         className="inline-flex items-center text-sm text-muted-foreground hover:text-foreground mb-6"
       >
         <ChevronLeft className="h-4 w-4 mr-1" />
@@ -215,7 +256,7 @@ export default function ProductPage({ params }: ProductPageProps) {
           
           <div className="flex items-center gap-4">
             <span className="text-3xl font-bold text-[#D4AF37]">
-              {formatPrice(displayPrice, locale)}
+              {formatPrice(displayPrice, localeValue)}
             </span>
           </div>
 
@@ -279,8 +320,19 @@ export default function ProductPage({ params }: ProductPageProps) {
               <ShoppingBag className="h-5 w-5 mr-2" />
               {t.addToCart}
             </Button>
-            <Button variant="outline" size="icon">
-              <Heart className="h-5 w-5" />
+            <Button 
+              variant="outline" 
+              size="icon"
+              onClick={handleToggleFavorite}
+              disabled={isFavoriteLoading}
+              className={isInWishlist ? 'text-red-500 border-red-500 hover:bg-red-50' : ''}
+              title={isInWishlist ? t.removeFromWishlist : t.addToWishlist}
+            >
+              {isFavoriteLoading ? (
+                <Loader2 className="h-5 w-5 animate-spin" />
+              ) : (
+                <Heart className={`h-5 w-5 ${isInWishlist ? 'fill-current' : ''}`} />
+              )}
             </Button>
             <Button variant="outline" size="icon">
               <Share2 className="h-5 w-5" />

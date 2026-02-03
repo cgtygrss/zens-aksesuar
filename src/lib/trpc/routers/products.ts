@@ -100,6 +100,17 @@ export const productsRouter = createTRPCRouter({
         nextCursor = nextItem?._id.toString();
       }
 
+      // Get first image for each product (position 0)
+      const productIds = products.map((p) => p._id);
+      const images = await ProductImage.find({
+        productId: { $in: productIds },
+        position: 0,
+      }).lean() as unknown as ImageDoc[];
+
+      const imageMap = new Map<string, ImageDoc>(
+        images.map((img: ImageDoc) => [img.productId.toString(), img])
+      );
+
       return {
         products: products.map((p: ProductDoc) => ({
           _id: p._id.toString(),
@@ -110,6 +121,7 @@ export const productsRouter = createTRPCRouter({
           price: parseFloat(p.basePriceTRY?.toString() || '0'),
           isFeatured: p.isFeatured,
           createdAt: p.createdAt,
+          image: imageMap.get(p._id.toString())?.url,
         })),
         nextCursor,
       };

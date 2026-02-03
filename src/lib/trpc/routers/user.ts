@@ -250,12 +250,35 @@ export const userRouter = createTRPCRouter({
   isInWishlist: protectedProcedure
     .input(z.object({ productId: z.string() }))
     .query(async ({ ctx, input }) => {
+      if (!input.productId) return { isInWishlist: false };
+      
       const item = await Wishlist.findOne({
         userId: ctx.session.user.id,
         productId: input.productId,
       });
 
-      return { inWishlist: !!item };
+      return { isInWishlist: !!item };
+    }),
+
+  // Toggle wishlist (add if not exists, remove if exists)
+  toggleWishlist: protectedProcedure
+    .input(z.object({ productId: z.string() }))
+    .mutation(async ({ ctx, input }) => {
+      const existing = await Wishlist.findOne({
+        userId: ctx.session.user.id,
+        productId: input.productId,
+      });
+
+      if (existing) {
+        await Wishlist.findByIdAndDelete(existing._id);
+        return { added: false };
+      } else {
+        await Wishlist.create({
+          userId: ctx.session.user.id,
+          productId: input.productId,
+        });
+        return { added: true };
+      }
     }),
 
   // Register new user

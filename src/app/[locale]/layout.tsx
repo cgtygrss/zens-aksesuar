@@ -22,7 +22,7 @@ export default async function LocaleLayout({
   return (
     <div className="flex min-h-screen flex-col">
       <Header locale={locale} />
-      <main className="flex-1">{children}</main>
+      <main className="flex-1 pt-18">{children}</main>
       <Footer locale={locale} />
     </div>
   );

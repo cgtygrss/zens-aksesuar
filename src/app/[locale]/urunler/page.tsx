@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { Filter, SlidersHorizontal, Grid3X3, LayoutList } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -9,6 +10,7 @@ import { Card } from '@/components/ui/card';
 import { trpc } from '@/lib/trpc/client';
 import { formatPrice } from '@/lib/utils';
 import { useParams } from 'next/navigation';
+
 
 // Types for API responses
 interface CategoryItem {
@@ -28,10 +30,12 @@ interface ProductItem {
   price: number;
   isFeatured?: boolean;
   slotType?: string;
+  image?: string;
 }
 
 export default function ProductsPage() {
   const { locale } = useParams<{ locale: string }>();
+  const localeValue = locale === 'tr' || locale === 'en' ? locale : 'tr';
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [selectedCategory, setSelectedCategory] = useState<string | undefined>();
   const [sortBy, setSortBy] = useState<'newest' | 'oldest' | 'price-asc' | 'price-desc'>('newest');
@@ -39,13 +43,15 @@ export default function ProductsPage() {
   const { data: productsData, isLoading: productsLoading } = trpc.products.getAll.useQuery({
     limit: 20,
     categoryId: selectedCategory,
-    locale: locale as 'tr' | 'en',
+    locale: localeValue as 'tr' | 'en',
     sort: sortBy,
   });
 
   const { data: categories } = trpc.categories.getAll.useQuery({
-    locale: locale as 'tr' | 'en',
+    locale: localeValue as 'tr' | 'en',
   });
+
+
 
   const t = locale === 'tr' ? {
     title: 'Ürünler',
@@ -159,19 +165,29 @@ export default function ProductsPage() {
         >
           {productsData.products.map((product: ProductItem) => (
             <Card key={product._id} className="group overflow-hidden">
-              <Link href={`/${locale}/urunler/${product.slug}`}>
+              <Link href={`/${localeValue}/urunler/${product.slug}`}>
                 <div className={viewMode === 'grid' ? '' : 'flex'}>
                   <div
                     className={`${
                       viewMode === 'grid' ? 'aspect-square' : 'w-32 h-32'
                     } bg-zinc-100 relative overflow-hidden`}
                   >
-                    <div className="w-full h-full bg-gradient-to-br from-zinc-200 to-zinc-100 flex items-center justify-center text-zinc-400 text-sm">
-                      {product.name}
-                    </div>
+                    {product.image ? (
+                      <Image
+                        src={product.image}
+                        alt={product.name}
+                        fill
+                        className="object-cover"
+                      />
+                    ) : (
+                      <div className="w-full h-full bg-gradient-to-br from-zinc-200 to-zinc-100 flex items-center justify-center text-zinc-400 text-sm">
+                        {product.name}
+                      </div>
+                    )}
+
                     {product.isFeatured && (
                       <Badge variant="gold" className="absolute top-2 left-2">
-                        {locale === 'tr' ? 'Öne Çıkan' : 'Featured'}
+                        {localeValue === 'tr' ? 'Öne Çıkan' : 'Featured'}
                       </Badge>
                     )}
                   </div>
@@ -185,7 +201,7 @@ export default function ProductsPage() {
                       </Badge>
                     )}
                     <p className="text-[#D4AF37] font-semibold mt-2">
-                      {formatPrice(product.price, locale)}
+                      {formatPrice(product.price, localeValue)}
                     </p>
                   </div>
                 </div>

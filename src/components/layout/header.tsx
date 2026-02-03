@@ -16,8 +16,9 @@ export function Header({ locale }: HeaderProps) {
   const pathname = usePathname();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
-  const { openCart, getItemCount } = useCartStore();
+  const { getItemCount } = useCartStore();
   const itemCount = getItemCount();
+  const router = require('next/navigation').useRouter();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -122,7 +123,7 @@ export function Header({ locale }: HeaderProps) {
               variant="ghost"
               size="icon-sm"
               className="relative text-foreground-secondary hover:text-gold"
-              onClick={openCart}
+              onClick={() => router.push(`/${locale}/sepet`)}
             >
               <ShoppingBag className="h-5 w-5" />
               {itemCount > 0 && (
