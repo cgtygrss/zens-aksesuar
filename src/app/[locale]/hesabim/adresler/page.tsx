@@ -277,7 +277,7 @@ export default function AddressesPage() {
                   <div className="flex items-center gap-2">
                     <h3 className="font-semibold">{address.title}</h3>
                     {address.isDefault && (
-                      <Badge variant="outline" className="text-[#D4AF37] border-[#D4AF37]">
+                      <Badge variant="outline" className="text-gold border-gold">
                         <Check className="h-3 w-3 mr-1" />
                         {t.default}
                       </Badge>

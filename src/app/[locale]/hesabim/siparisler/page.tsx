@@ -147,7 +147,7 @@ export default function OrdersPage() {
               </div>
 
               <div className="flex items-center gap-4">
-                <span className="text-lg font-bold text-[#D4AF37]">
+                <span className="text-lg font-bold text-gold">
                   {formatPrice(order.total, locale)}
                 </span>
                 <Button asChild variant="outline" size="sm">

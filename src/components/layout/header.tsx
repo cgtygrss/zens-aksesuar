@@ -1,12 +1,21 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useState, useEffect } from 'react';
-import { Menu, X, ShoppingBag, User, Search, Heart, Sparkles } from 'lucide-react';
+import { Menu, X, ShoppingBag, User, Heart, Sparkles, Globe, ChevronDown } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { useCartStore } from '@/stores/cart';
+import { SearchDialog } from '@/components/ui/search-dialog';
+import { useTranslations } from 'next-intl';
+
+const LOCALE_LABELS: Record<string, { label: string; flag: string }> = {
+  tr: { label: 'Türkçe', flag: '🇹🇷' },
+  en: { label: 'English', flag: '🇬🇧' },
+  fr: { label: 'Français', flag: '🇫🇷' },
+  de: { label: 'Deutsch', flag: '🇩🇪' },
+};
 
 interface HeaderProps {
   locale: string;
@@ -14,11 +23,13 @@ interface HeaderProps {
 
 export function Header({ locale }: HeaderProps) {
   const pathname = usePathname();
+  const router = useRouter();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [isLangOpen, setIsLangOpen] = useState(false);
   const { getItemCount } = useCartStore();
   const itemCount = getItemCount();
-  const router = require('next/navigation').useRouter();
+  const t = useTranslations('nav');
 
   useEffect(() => {
     const handleScroll = () => {
@@ -28,16 +39,26 @@ export function Header({ locale }: HeaderProps) {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  // Close language dropdown on outside click
+  useEffect(() => {
+    if (!isLangOpen) return;
+    const handleClick = () => setIsLangOpen(false);
+    document.addEventListener('click', handleClick);
+    return () => document.removeEventListener('click', handleClick);
+  }, [isLangOpen]);
+
+  const switchLocale = (newLocale: string) => {
+    const currentPath = pathname.replace(`/${locale}`, '');
+    router.push(`/${newLocale}${currentPath || ''}`);
+    setIsLangOpen(false);
+  };
+
   const navigation = [
-    { name: locale === 'tr' ? 'Ana Sayfa' : 'Home', href: `/${locale}` },
-    { name: locale === 'tr' ? 'Ürünler' : 'Products', href: `/${locale}/urunler` },
-    { 
-      name: locale === 'tr' ? 'Tasarla' : 'Design', 
-      href: `/${locale}/tasarla`,
-      highlight: true 
-    },
-    { name: locale === 'tr' ? 'Hakkımızda' : 'About', href: `/${locale}/hakkimizda` },
-    { name: locale === 'tr' ? 'İletişim' : 'Contact', href: `/${locale}/iletisim` },
+    { name: t('home'), href: `/${locale}` },
+    { name: t('products'), href: `/${locale}/urunler` },
+    { name: t('design'), href: `/${locale}/tasarla`, highlight: true },
+    { name: t('about'), href: `/${locale}/hakkimizda` },
+    { name: t('contact'), href: `/${locale}/iletisim` },
   ];
 
   return (
@@ -89,13 +110,52 @@ export function Header({ locale }: HeaderProps) {
 
           {/* Actions */}
           <div className="flex items-center space-x-1">
-            <Button 
-              variant="ghost" 
-              size="icon-sm" 
-              className="hidden md:flex text-foreground-secondary hover:text-foreground"
-            >
-              <Search className="h-5 w-5" />
-            </Button>
+            {/* Search Dialog */}
+            <SearchDialog />
+
+            {/* Language Switcher */}
+            <div className="relative hidden md:block">
+              <Button 
+                variant="ghost" 
+                size="icon-sm" 
+                className="text-foreground-secondary hover:text-foreground gap-1"
+                onClick={(e) => { e.stopPropagation(); setIsLangOpen(!isLangOpen); }}
+              >
+                <Globe className="h-4 w-4" />
+                <span className="text-xs font-medium">{locale.toUpperCase()}</span>
+                <ChevronDown className={`h-3 w-3 transition-transform ${isLangOpen ? 'rotate-180' : ''}`} />
+              </Button>
+              <AnimatePresence>
+                {isLangOpen && (
+                  <motion.div
+                    initial={{ opacity: 0, y: -5, scale: 0.95 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -5, scale: 0.95 }}
+                    transition={{ duration: 0.15 }}
+                    className="absolute right-0 top-full mt-2 w-44 bg-white rounded-xl shadow-lg border border-border-subtle overflow-hidden z-50"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    {Object.entries(LOCALE_LABELS).map(([code, { label, flag }]) => (
+                      <button
+                        key={code}
+                        onClick={() => switchLocale(code)}
+                        className={`w-full flex items-center gap-3 px-4 py-2.5 text-sm transition-colors ${
+                          code === locale
+                            ? 'bg-gold-subtle text-gold font-medium'
+                            : 'hover:bg-background-secondary text-foreground-secondary hover:text-foreground'
+                        }`}
+                      >
+                        <span className="text-base">{flag}</span>
+                        <span>{label}</span>
+                        {code === locale && (
+                          <span className="ml-auto text-gold">✓</span>
+                        )}
+                      </button>
+                    ))}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
             
             <Button 
               variant="ghost" 
@@ -184,6 +244,29 @@ export function Header({ locale }: HeaderProps) {
                   </Link>
                 </motion.div>
               ))}
+
+              {/* Mobile Language Switcher */}
+              <div className="pt-3 mt-3 border-t border-border-subtle">
+                <div className="px-4 py-2 text-xs font-semibold text-foreground-secondary uppercase tracking-wider">
+                  {t('language')}
+                </div>
+                <div className="grid grid-cols-2 gap-1">
+                  {Object.entries(LOCALE_LABELS).map(([code, { label, flag }]) => (
+                    <button
+                      key={code}
+                      onClick={() => { switchLocale(code); setIsMenuOpen(false); }}
+                      className={`flex items-center gap-2 px-4 py-2.5 text-sm rounded-lg transition-colors ${
+                        code === locale
+                          ? 'bg-gold-subtle text-gold font-medium'
+                          : 'text-foreground-secondary hover:bg-background-secondary'
+                      }`}
+                    >
+                      <span>{flag}</span>
+                      <span>{label}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
             </nav>
           </motion.div>
         )}

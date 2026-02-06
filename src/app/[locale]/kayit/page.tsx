@@ -160,11 +160,11 @@ export default function RegisterPage() {
               />
               <label htmlFor="acceptTerms" className="text-sm text-muted-foreground">
                 {t.acceptTerms.split('kullanım koşullarını')[0]}
-                <Link href={`/${locale}/kullanim-kosullari`} className="text-[#D4AF37] hover:underline">
+                <Link href={`/${locale}/kullanim-kosullari`} className="text-gold hover:underline">
                   {t.termsLink}
                 </Link>
                 {' ve '}
-                <Link href={`/${locale}/gizlilik-politikasi`} className="text-[#D4AF37] hover:underline">
+                <Link href={`/${locale}/gizlilik-politikasi`} className="text-gold hover:underline">
                   {t.privacyLink}
                 </Link>
                 {locale === 'tr' ? '\'nı kabul ediyorum' : ''}
@@ -245,7 +245,7 @@ export default function RegisterPage() {
 
           <div className="text-center text-sm">
             <span className="text-muted-foreground">{t.hasAccount} </span>
-            <Link href={`/${locale}/giris`} className="text-[#D4AF37] hover:underline font-medium">
+            <Link href={`/${locale}/giris`} className="text-gold hover:underline font-medium">
               {t.login}
             </Link>
           </div>

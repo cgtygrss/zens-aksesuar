@@ -3,12 +3,13 @@
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
-import { Heart, Trash2, ShoppingBag } from 'lucide-react';
+import { Heart, Trash2, ShoppingBag, Sparkles } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { formatPrice } from '@/lib/utils';
 import { trpc } from '@/lib/trpc/client';
 import { useCartStore } from '@/stores/cart';
+import { useTranslations } from 'next-intl';
 
 interface WishlistProduct {
   _id: string;
@@ -29,23 +30,10 @@ interface WishlistItem {
 export default function WishlistPage() {
   const { locale } = useParams<{ locale: string }>();
   const { addItem, openCart } = useCartStore();
+  const t = useTranslations('wishlist');
 
   const { data: wishlist, refetch, isLoading } = trpc.user.getWishlist.useQuery();
   const removeFromWishlist = trpc.user.removeFromWishlist.useMutation();
-
-  const t = locale === 'tr' ? {
-    wishlist: 'Favorilerim',
-    noItems: 'Favori listeniz boş',
-    startShopping: 'Ürünlere Göz At',
-    addToCart: 'Sepete Ekle',
-    remove: 'Kaldır',
-  } : {
-    wishlist: 'My Wishlist',
-    noItems: 'Your wishlist is empty',
-    startShopping: 'Browse Products',
-    addToCart: 'Add to Cart',
-    remove: 'Remove',
-  };
 
   const handleRemove = async (productId: string) => {
     try {
@@ -76,7 +64,7 @@ export default function WishlistPage() {
       <Card>
         <CardContent className="py-12 text-center">
           <div className="animate-pulse flex flex-col items-center gap-4">
-            <div className="h-12 w-12 bg-zinc-200 rounded-full" />
+            <div className="h-12 w-12 bg-gold-subtle rounded-full" />
             <div className="h-4 w-32 bg-zinc-200 rounded" />
           </div>
         </CardContent>
@@ -88,12 +76,15 @@ export default function WishlistPage() {
     return (
       <Card>
         <CardContent className="py-12 text-center">
-          <div className="w-16 h-16 bg-zinc-100 rounded-full flex items-center justify-center mx-auto mb-4">
-            <Heart className="h-8 w-8 text-zinc-400" />
+          <div className="w-16 h-16 bg-gold-subtle rounded-full flex items-center justify-center mx-auto mb-4">
+            <Heart className="h-8 w-8 text-gold/60" />
           </div>
-          <h3 className="text-lg font-medium mb-4">{t.noItems}</h3>
+          <h3 className="text-lg font-medium mb-4">{t('empty')}</h3>
           <Button asChild variant="gold">
-            <Link href={`/${locale}/urunler`}>{t.startShopping}</Link>
+            <Link href={`/${locale}/urunler`}>
+              <Sparkles className="mr-2 h-4 w-4" />
+              {t('browseProducts')}
+            </Link>
           </Button>
         </CardContent>
       </Card>
@@ -105,8 +96,8 @@ export default function WishlistPage() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Heart className="h-5 w-5" />
-            {t.wishlist}
+            <Heart className="h-5 w-5 text-gold" />
+            {t('title')}
           </CardTitle>
         </CardHeader>
       </Card>
@@ -117,34 +108,37 @@ export default function WishlistPage() {
           if (!product) return null;
 
           return (
-            <Card key={item._id} className="group">
+            <Card key={item._id} className="group overflow-hidden border-0 shadow-soft hover:shadow-elevated transition-shadow duration-300">
               <CardContent className="p-4">
                 <Link href={`/${locale}/urunler/${product.slug}`}>
-                  <div className="aspect-square bg-zinc-100 rounded-lg overflow-hidden mb-4 relative">
+                  <div className="aspect-square bg-warm-cream rounded-xl overflow-hidden mb-4 relative">
                     {product.image ? (
                       <Image
                         src={product.image}
                         alt={product.name}
                         fill
-                        className="object-cover group-hover:scale-105 transition-transform"
+                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                        className="object-cover group-hover:scale-105 transition-transform duration-500"
                       />
                     ) : (
                       <div className="w-full h-full flex items-center justify-center">
-                        <ShoppingBag className="h-12 w-12 text-zinc-300" />
+                        <ShoppingBag className="h-12 w-12 text-warm-stone/30" />
                       </div>
                     )}
+                    {/* Hover overlay */}
+                    <div className="absolute inset-0 bg-gold/0 group-hover:bg-gold/5 transition-colors duration-300" />
                   </div>
                 </Link>
 
                 <Link
                   href={`/${locale}/urunler/${product.slug}`}
-                  className="font-medium hover:text-[#D4AF37] line-clamp-2"
+                  className="font-medium hover:text-gold transition-colors line-clamp-2"
                 >
                   {product.name}
                 </Link>
 
                 <div className="flex items-center gap-2 mt-2">
-                  <span className="text-lg font-bold text-[#D4AF37]">
+                  <span className="text-lg font-bold text-gold">
                     {formatPrice(product.price, locale)}
                   </span>
                   {product.compareAtPrice && product.compareAtPrice > product.price && (
@@ -162,7 +156,7 @@ export default function WishlistPage() {
                     onClick={() => handleAddToCart(product)}
                   >
                     <ShoppingBag className="h-4 w-4 mr-2" />
-                    {t.addToCart}
+                    {t('addToCart')}
                   </Button>
                   <Button
                     variant="outline"

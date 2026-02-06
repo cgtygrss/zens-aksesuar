@@ -58,7 +58,7 @@ export default function AccountLayout({ children }: AccountLayoutProps) {
                       href={item.href}
                       className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-colors ${
                         isActive
-                          ? 'bg-[#D4AF37]/10 text-[#D4AF37]'
+                          ? 'bg-gold/10 text-gold'
                           : 'hover:bg-zinc-100'
                       }`}
                     >

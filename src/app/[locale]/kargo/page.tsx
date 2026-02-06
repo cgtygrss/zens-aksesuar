@@ -129,7 +129,9 @@ export default function ShippingPage() {
                   transition={{ delay: index * 0.1 }}
                   className="bg-white/5 backdrop-blur-sm rounded-xl p-6 border border-white/10"
                 >
-                  <option.icon className="w-8 h-8 text-gold mb-4" />
+                  {typeof option.icon === 'function' ? (
+                    <option.icon className="w-8 h-8 text-gold mb-4" />
+                  ) : null}
                   <h3 className="text-white font-semibold text-lg mb-1">{option.title}</h3>
                   <p className="text-warm-sand text-sm mb-3">{option.desc}</p>
                   <p className="text-gold font-bold text-lg">{option.price}</p>
@@ -150,7 +152,9 @@ export default function ShippingPage() {
                   transition={{ delay: index * 0.1 }}
                   className="bg-white/5 backdrop-blur-sm rounded-xl p-6 border border-white/10 text-center"
                 >
-                  <item.icon className="w-8 h-8 text-gold mx-auto mb-3" />
+                  {typeof item.icon === 'function' ? (
+                    <item.icon className="w-8 h-8 text-gold mx-auto mb-3" />
+                  ) : null}
                   <h3 className="text-white font-semibold mb-1">{item.title}</h3>
                   <p className="text-warm-sand text-sm">{item.desc}</p>
                 </motion.div>

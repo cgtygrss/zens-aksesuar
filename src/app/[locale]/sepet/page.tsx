@@ -5,7 +5,7 @@ import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Trash2, Plus, Minus, ShoppingBag, ArrowRight, Tag, X } from 'lucide-react';
+import { Trash2, Plus, Minus, ShoppingBag, ArrowRight, Tag, X, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -13,9 +13,11 @@ import { Badge } from '@/components/ui/badge';
 import { formatPrice } from '@/lib/utils';
 import { useCartStore, CartItem } from '@/stores/cart';
 import { trpc } from '@/lib/trpc/client';
+import { useTranslations } from 'next-intl';
 
 export default function CartPage() {
   const { locale } = useParams<{ locale: string }>();
+  const t = useTranslations('cart');
   const [couponCode, setCouponCode] = useState('');
   const [couponError, setCouponError] = useState<string | null>(null);
   const [couponApplied, setCouponApplied] = useState<{
@@ -34,64 +36,6 @@ export default function CartPage() {
   } = useCartStore();
 
   const validateCoupon = trpc.cart.validateCoupon.useMutation();
-
-  const t = locale === 'tr' ? {
-    title: 'Sepetim',
-    emptyCart: 'Sepetiniz boş',
-    emptyCartDesc: 'Alışverişe başlamak için ürünlerimize göz atın.',
-    continueShopping: 'Alışverişe Devam Et',
-    product: 'Ürün',
-    price: 'Fiyat',
-    quantity: 'Adet',
-    total: 'Toplam',
-    remove: 'Kaldır',
-    clearCart: 'Sepeti Temizle',
-    orderSummary: 'Sipariş Özeti',
-    subtotal: 'Ara Toplam',
-    shipping: 'Kargo',
-    shippingInfo: 'Adres girildikten sonra hesaplanacak',
-    discount: 'İndirim',
-    grandTotal: 'Genel Toplam',
-    checkout: 'Ödemeye Geç',
-    couponCode: 'Kupon Kodu',
-    applyCoupon: 'Uygula',
-    couponApplied: 'Kupon uygulandı',
-    removeCoupon: 'Kaldır',
-    invalidCoupon: 'Geçersiz kupon kodu',
-    itemCount: 'ürün',
-    bundle: 'Set',
-    freeShipping: 'Ücretsiz kargo için',
-    freeShippingReached: 'Ücretsiz kargo!',
-    moreFor: 'daha harcayın',
-  } : {
-    title: 'My Cart',
-    emptyCart: 'Your cart is empty',
-    emptyCartDesc: 'Browse our products to start shopping.',
-    continueShopping: 'Continue Shopping',
-    product: 'Product',
-    price: 'Price',
-    quantity: 'Quantity',
-    total: 'Total',
-    remove: 'Remove',
-    clearCart: 'Clear Cart',
-    orderSummary: 'Order Summary',
-    subtotal: 'Subtotal',
-    shipping: 'Shipping',
-    shippingInfo: 'Calculated after address entry',
-    discount: 'Discount',
-    grandTotal: 'Grand Total',
-    checkout: 'Proceed to Checkout',
-    couponCode: 'Coupon Code',
-    applyCoupon: 'Apply',
-    couponApplied: 'Coupon applied',
-    removeCoupon: 'Remove',
-    invalidCoupon: 'Invalid coupon code',
-    itemCount: 'items',
-    bundle: 'Bundle',
-    freeShipping: 'Free shipping at',
-    freeShippingReached: 'Free shipping!',
-    moreFor: 'more for',
-  };
 
   const FREE_SHIPPING_THRESHOLD = 500;
   const subtotal = getSubtotal();
@@ -122,10 +66,10 @@ export default function CartPage() {
           type: result.coupon.type as 'percentage' | 'fixed',
         });
       } else {
-        setCouponError(result.error || t.invalidCoupon);
+        setCouponError(result.error || t('invalidCoupon'));
       }
     } catch {
-      setCouponError(t.invalidCoupon);
+      setCouponError(t('invalidCoupon'));
     }
   };
 
@@ -139,13 +83,16 @@ export default function CartPage() {
     return (
       <div className="container mx-auto px-4 py-16">
         <div className="text-center max-w-md mx-auto">
-          <div className="w-24 h-24 bg-zinc-100 rounded-full flex items-center justify-center mx-auto mb-6">
-            <ShoppingBag className="h-12 w-12 text-zinc-400" />
+          <div className="w-24 h-24 bg-gold-subtle rounded-full flex items-center justify-center mx-auto mb-6">
+            <ShoppingBag className="h-12 w-12 text-gold/60" />
           </div>
-          <h1 className="text-2xl font-bold mb-2">{t.emptyCart}</h1>
-          <p className="text-muted-foreground mb-8">{t.emptyCartDesc}</p>
+          <h1 className="text-2xl font-bold mb-2">{t('emptyCart')}</h1>
+          <p className="text-muted-foreground mb-8">{t('emptyCartDesc')}</p>
           <Button asChild variant="gold">
-            <Link href={`/${locale}/urunler`}>{t.continueShopping}</Link>
+            <Link href={`/${locale}/urunler`}>
+              <Sparkles className="mr-2 h-4 w-4" />
+              {t('continueShopping')}
+            </Link>
           </Button>
         </div>
       </div>
@@ -155,34 +102,34 @@ export default function CartPage() {
   return (
     <div className="container mx-auto px-4 py-8">
       <div className="flex items-center justify-between mb-8">
-        <h1 className="text-3xl font-bold">{t.title}</h1>
+        <h1 className="text-3xl font-bold">{t('title')}</h1>
         <span className="text-muted-foreground">
-          {getItemCount()} {t.itemCount}
+          {getItemCount()} {t('itemCount')}
         </span>
       </div>
 
       {/* Free Shipping Progress */}
       <div className="mb-8">
         {remainingForFreeShipping > 0 ? (
-          <div className="bg-amber-50 border border-amber-200 rounded-lg p-4">
+          <div className="bg-amber-50 border border-amber-200 rounded-xl p-4">
             <div className="flex items-center justify-between mb-2">
               <span className="text-sm text-amber-800">
-                {t.freeShipping} {formatPrice(FREE_SHIPPING_THRESHOLD, locale)}
+                {t('freeShipping')} {formatPrice(FREE_SHIPPING_THRESHOLD, locale)}
               </span>
               <span className="text-sm font-medium text-amber-800">
-                {formatPrice(remainingForFreeShipping, locale)} {t.moreFor}
+                {formatPrice(remainingForFreeShipping, locale)} {t('moreFor')}
               </span>
             </div>
             <div className="h-2 bg-amber-200 rounded-full overflow-hidden">
               <div
-                className="h-full bg-amber-500 transition-all duration-300"
+                className="h-full bg-gradient-to-r from-amber-400 to-amber-500 transition-all duration-500 ease-out rounded-full"
                 style={{ width: `${Math.min((subtotal / FREE_SHIPPING_THRESHOLD) * 100, 100)}%` }}
               />
             </div>
           </div>
         ) : (
-          <div className="bg-green-50 border border-green-200 rounded-lg p-4 text-center">
-            <span className="text-green-800 font-medium">🎉 {t.freeShippingReached}</span>
+          <div className="bg-green-50 border border-green-200 rounded-xl p-4 text-center">
+            <span className="text-green-800 font-medium">🎉 {t('freeShippingReached')}</span>
           </div>
         )}
       </div>
@@ -198,25 +145,26 @@ export default function CartPage() {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, x: -100 }}
-                className="bg-white border rounded-lg p-4"
+                className="bg-white border border-zinc-100 rounded-xl p-4 shadow-soft hover:shadow-elevated transition-shadow duration-300"
               >
                 <div className="flex gap-4">
                   {/* Product Image */}
-                  <div className="relative w-24 h-24 bg-zinc-100 rounded-lg overflow-hidden flex-shrink-0">
+                  <div className="relative w-24 h-24 bg-warm-cream rounded-xl overflow-hidden flex-shrink-0">
                     {item.image ? (
                       <Image
                         src={item.image}
                         alt={item.name}
                         fill
+                        sizes="96px"
                         className="object-cover"
                       />
                     ) : (
                       <div className="w-full h-full flex items-center justify-center">
-                        <ShoppingBag className="h-8 w-8 text-zinc-400" />
+                        <ShoppingBag className="h-8 w-8 text-warm-stone/40" />
                       </div>
                     )}
                     {item.isBundle && (
-                      <Badge className="absolute top-1 left-1 text-xs">{t.bundle}</Badge>
+                      <Badge className="absolute top-1 left-1 text-xs">{t('bundle')}</Badge>
                     )}
                   </div>
 
@@ -224,14 +172,14 @@ export default function CartPage() {
                   <div className="flex-1 min-w-0">
                     <Link
                       href={`/${locale}/urunler/${item.slug}`}
-                      className="font-medium hover:text-[#D4AF37] line-clamp-2"
+                      className="font-medium hover:text-gold transition-colors line-clamp-2"
                     >
                       {item.name}
                     </Link>
                     <p className="text-sm text-muted-foreground mt-1">
                       SKU: {item.sku}
                     </p>
-                    <p className="text-lg font-semibold text-[#D4AF37] mt-2">
+                    <p className="text-lg font-semibold text-gold mt-2">
                       {formatPrice(item.price, locale)}
                     </p>
                   </div>
@@ -241,29 +189,29 @@ export default function CartPage() {
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="h-8 w-8 text-muted-foreground hover:text-red-500"
+                      className="h-8 w-8 text-muted-foreground hover:text-red-500 hover:bg-red-50 transition-colors"
                       onClick={() => removeItem(item.variantId)}
                     >
                       <Trash2 className="h-4 w-4" />
                     </Button>
 
-                    <div className="flex items-center border rounded-lg">
+                    <div className="flex items-center border border-zinc-200 rounded-xl overflow-hidden">
                       <Button
                         variant="ghost"
                         size="icon"
-                        className="h-8 w-8"
+                        className="h-8 w-8 rounded-none"
                         onClick={() => updateQuantity(item.variantId, item.quantity - 1)}
                         disabled={item.quantity <= 1}
                       >
                         <Minus className="h-3 w-3" />
                       </Button>
-                      <span className="w-10 text-center font-medium">
+                      <span className="w-10 text-center font-medium text-sm">
                         {item.quantity}
                       </span>
                       <Button
                         variant="ghost"
                         size="icon"
-                        className="h-8 w-8"
+                        className="h-8 w-8 rounded-none"
                         onClick={() => updateQuantity(item.variantId, item.quantity + 1)}
                       >
                         <Plus className="h-3 w-3" />
@@ -286,21 +234,21 @@ export default function CartPage() {
             onClick={clearCart}
           >
             <Trash2 className="h-4 w-4 mr-2" />
-            {t.clearCart}
+            {t('clearCart')}
           </Button>
         </div>
 
         {/* Order Summary */}
         <div className="lg:col-span-1">
-          <Card className="sticky top-24">
-            <CardHeader>
-              <CardTitle>{t.orderSummary}</CardTitle>
+          <Card className="sticky top-24 shadow-elegant border-0">
+            <CardHeader className="bg-gradient-to-b from-warm-cream/50 to-transparent rounded-t-xl">
+              <CardTitle>{t('orderSummary')}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               {/* Coupon Input */}
               <div>
                 {couponApplied ? (
-                  <div className="flex items-center justify-between p-3 bg-green-50 border border-green-200 rounded-lg">
+                  <div className="flex items-center justify-between p-3 bg-green-50 border border-green-200 rounded-xl">
                     <div className="flex items-center gap-2">
                       <Tag className="h-4 w-4 text-green-600" />
                       <span className="text-sm font-medium text-green-800">
@@ -320,7 +268,7 @@ export default function CartPage() {
                   <div className="space-y-2">
                     <div className="flex gap-2">
                       <Input
-                        placeholder={t.couponCode}
+                        placeholder={t('couponCode')}
                         value={couponCode}
                         onChange={(e) => setCouponCode(e.target.value)}
                         className="flex-1"
@@ -330,7 +278,7 @@ export default function CartPage() {
                         onClick={handleApplyCoupon}
                         disabled={validateCoupon.isPending}
                       >
-                        {t.applyCoupon}
+                        {t('applyCoupon')}
                       </Button>
                     </div>
                     {couponError && (
@@ -342,37 +290,37 @@ export default function CartPage() {
 
               <div className="border-t pt-4 space-y-3">
                 <div className="flex justify-between">
-                  <span className="text-muted-foreground">{t.subtotal}</span>
+                  <span className="text-muted-foreground">{t('subtotal')}</span>
                   <span>{formatPrice(subtotal, locale)}</span>
                 </div>
                 
                 <div className="flex justify-between">
-                  <span className="text-muted-foreground">{t.shipping}</span>
-                  <span className="text-sm text-muted-foreground">{t.shippingInfo}</span>
+                  <span className="text-muted-foreground">{t('shipping')}</span>
+                  <span className="text-sm text-muted-foreground">{t('shippingInfo')}</span>
                 </div>
 
                 {couponApplied && (
                   <div className="flex justify-between text-green-600">
-                    <span>{t.discount}</span>
+                    <span>{t('discount')}</span>
                     <span>-{formatPrice(discountAmount, locale)}</span>
                   </div>
                 )}
 
                 <div className="border-t pt-3 flex justify-between text-lg font-bold">
-                  <span>{t.grandTotal}</span>
-                  <span className="text-[#D4AF37]">{formatPrice(grandTotal, locale)}</span>
+                  <span>{t('grandTotal')}</span>
+                  <span className="text-gold">{formatPrice(grandTotal, locale)}</span>
                 </div>
               </div>
 
-              <Button asChild variant="gold" size="lg" className="w-full">
+              <Button asChild variant="gold" size="lg" className="w-full group">
                 <Link href={`/${locale}/odeme`}>
-                  {t.checkout}
-                  <ArrowRight className="ml-2 h-5 w-5" />
+                  {t('checkout')}
+                  <ArrowRight className="ml-2 h-5 w-5 group-hover:translate-x-1 transition-transform" />
                 </Link>
               </Button>
 
               <Button asChild variant="outline" className="w-full">
-                <Link href={`/${locale}/urunler`}>{t.continueShopping}</Link>
+                <Link href={`/${locale}/urunler`}>{t('continueShopping')}</Link>
               </Button>
             </CardContent>
           </Card>

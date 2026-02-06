@@ -167,7 +167,7 @@ export default function BuilderPage() {
                   onClick={() => setJewelryType(type as typeof jewelryType)}
                   className={`w-full p-3 rounded-lg border text-left transition-colors ${
                     jewelryType?._id === type._id
-                      ? 'border-[#D4AF37] bg-[#D4AF37]/10'
+                      ? 'border-gold bg-gold/10'
                       : 'border-zinc-200 hover:border-zinc-300'
                   }`}
                 >
@@ -202,7 +202,7 @@ export default function BuilderPage() {
                       onClick={() => selectSlot(slot.id)}
                       className={`w-full p-3 rounded-lg border text-left transition-colors ${
                         selectedSlotId === slot.id
-                          ? 'border-[#D4AF37] bg-[#D4AF37]/10'
+                          ? 'border-gold bg-gold/10'
                           : 'border-zinc-200 hover:border-zinc-300'
                       }`}
                     >
@@ -244,7 +244,7 @@ export default function BuilderPage() {
                     onClick={() => setMaterial(mat as typeof material)}
                     className={`w-full p-3 rounded-lg border text-left transition-colors ${
                       material?.code === mat.code
-                        ? 'border-[#D4AF37] bg-[#D4AF37]/10'
+                        ? 'border-gold bg-gold/10'
                         : 'border-zinc-200 hover:border-zinc-300'
                     }`}
                   >
@@ -278,7 +278,7 @@ export default function BuilderPage() {
                     <span className="text-zinc-400">Preview</span>
                   </div>
                   <p className="font-medium">{jewelryType.name}</p>
-                  <p className="text-2xl font-bold text-[#D4AF37] mt-2">
+                  <p className="text-2xl font-bold text-gold mt-2">
                     {formatPrice(getTotalPrice(), locale)}
                   </p>
                 </div>
@@ -322,13 +322,13 @@ export default function BuilderPage() {
                         }
                         className={`p-3 rounded-lg border transition-colors ${
                           selectedSlot.product?._id === product._id
-                            ? 'border-[#D4AF37] bg-[#D4AF37]/10'
+                            ? 'border-gold bg-gold/10'
                             : 'border-zinc-200 hover:border-zinc-300'
                         }`}
                       >
                         <div className="aspect-square bg-zinc-100 rounded-md mb-2" />
                         <div className="text-sm font-medium line-clamp-2">{product.name}</div>
-                        <div className="text-sm text-[#D4AF37] font-semibold">
+                        <div className="text-sm text-gold font-semibold">
                           {formatPrice(product.price, locale)}
                         </div>
                       </button>
@@ -419,7 +419,7 @@ export default function BuilderPage() {
               <div className="border-t pt-4">
                 <div className="flex justify-between items-center">
                   <span className="font-medium">{t.total}</span>
-                  <span className="text-xl font-bold text-[#D4AF37]">
+                  <span className="text-xl font-bold text-gold">
                     {formatPrice(getTotalPrice(), locale)}
                   </span>
                 </div>

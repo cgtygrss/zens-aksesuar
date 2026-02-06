@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
+import Image from 'next/image';
 import { motion } from 'framer-motion';
 import { 
   Check, 
@@ -23,6 +24,9 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { formatPrice } from '@/lib/utils';
 import { useCartStore, CartItem } from '@/stores/cart';
 import { trpc } from '@/lib/trpc/client';
+import { FormattedPhoneInput } from '@/components/ui/formatted-phone-input';
+import { FormattedCardInput, FormattedExpiryInput, FormattedCVVInput } from '@/components/ui/formatted-card-input';
+import { useTranslations } from 'next-intl';
 
 const addressSchema = z.object({
   title: z.string().min(1, 'Adres başlığı gerekli'),
@@ -52,12 +56,18 @@ interface ShippingOption {
 
 export default function CheckoutPage() {
   const { locale } = useParams<{ locale: string }>();
+  const t = useTranslations('checkout');
   const [currentStep, setCurrentStep] = useState<Step>('address');
   const [shippingAddress, setShippingAddress] = useState<AddressFormData | null>(null);
   const [billingAddress, setBillingAddress] = useState<AddressFormData | null>(null);
   const [useSameAddress, setUseSameAddress] = useState(true);
   const [selectedShipping, setSelectedShipping] = useState<ShippingOption | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
+  const [phoneValue, setPhoneValue] = useState('');
+  const [cardNumber, setCardNumber] = useState('');
+  const [cardExpiry, setCardExpiry] = useState('');
+  const [cardCVV, setCardCVV] = useState('');
+  const [cardName, setCardName] = useState('');
 
   const { items, getSubtotal, clearCart } = useCartStore();
   const createOrder = trpc.orders.create.useMutation();
@@ -66,113 +76,32 @@ export default function CheckoutPage() {
     register,
     handleSubmit,
     formState: { errors },
+    setValue,
   } = useForm<AddressFormData>({
     resolver: zodResolver(addressSchema),
   });
 
-  const t = locale === 'tr' ? {
-    checkout: 'Ödeme',
-    address: 'Adres',
-    shipping: 'Kargo',
-    payment: 'Ödeme',
-    confirmation: 'Onay',
-    shippingAddress: 'Teslimat Adresi',
-    billingAddress: 'Fatura Adresi',
-    useSameAddress: 'Teslimat adresiyle aynı',
-    continue: 'Devam Et',
-    back: 'Geri',
-    placeOrder: 'Siparişi Tamamla',
-    orderPlaced: 'Siparişiniz Alındı!',
-    orderNumber: 'Sipariş Numarası',
-    orderEmail: 'Sipariş detayları e-posta adresinize gönderildi.',
-    viewOrders: 'Siparişlerimi Görüntüle',
-    continueShopping: 'Alışverişe Devam Et',
-    selectShipping: 'Kargo Yöntemi Seçin',
-    paymentMethod: 'Ödeme Yöntemi',
-    creditCard: 'Kredi Kartı',
-    cardNumber: 'Kart Numarası',
-    cardName: 'Kart Üzerindeki İsim',
-    expiryDate: 'Son Kullanma Tarihi',
-    cvv: 'CVV',
-    securePayment: '256-bit SSL şifreleme ile güvenli ödeme',
-    orderSummary: 'Sipariş Özeti',
-    subtotal: 'Ara Toplam',
-    shippingCost: 'Kargo',
-    total: 'Toplam',
-    emptyCart: 'Sepetiniz boş',
-    title: 'Başlık',
-    firstName: 'Ad',
-    lastName: 'Soyad',
-    phone: 'Telefon',
-    street: 'Adres',
-    apartment: 'Apartman/Daire',
-    city: 'Şehir',
-    district: 'İlçe',
-    postalCode: 'Posta Kodu',
-    processing: 'İşleniyor...',
-  } : {
-    checkout: 'Checkout',
-    address: 'Address',
-    shipping: 'Shipping',
-    payment: 'Payment',
-    confirmation: 'Confirmation',
-    shippingAddress: 'Shipping Address',
-    billingAddress: 'Billing Address',
-    useSameAddress: 'Same as shipping address',
-    continue: 'Continue',
-    back: 'Back',
-    placeOrder: 'Place Order',
-    orderPlaced: 'Your Order Has Been Placed!',
-    orderNumber: 'Order Number',
-    orderEmail: 'Order details have been sent to your email.',
-    viewOrders: 'View My Orders',
-    continueShopping: 'Continue Shopping',
-    selectShipping: 'Select Shipping Method',
-    paymentMethod: 'Payment Method',
-    creditCard: 'Credit Card',
-    cardNumber: 'Card Number',
-    cardName: 'Name on Card',
-    expiryDate: 'Expiry Date',
-    cvv: 'CVV',
-    securePayment: 'Secure payment with 256-bit SSL encryption',
-    orderSummary: 'Order Summary',
-    subtotal: 'Subtotal',
-    shippingCost: 'Shipping',
-    total: 'Total',
-    emptyCart: 'Your cart is empty',
-    title: 'Title',
-    firstName: 'First Name',
-    lastName: 'Last Name',
-    phone: 'Phone',
-    street: 'Street Address',
-    apartment: 'Apartment/Suite',
-    city: 'City',
-    district: 'District',
-    postalCode: 'Postal Code',
-    processing: 'Processing...',
-  };
-
   const shippingOptions: ShippingOption[] = [
     {
       id: 'standard',
-      name: locale === 'tr' ? 'Standart Kargo' : 'Standard Shipping',
-      description: locale === 'tr' ? 'DHL ile teslimat' : 'Delivery via DHL',
+      name: t('standardShipping'),
+      description: t('standardShippingDesc'),
       price: 29.99,
-      estimatedDays: locale === 'tr' ? '3-5 iş günü' : '3-5 business days',
+      estimatedDays: t('standardShippingDays'),
     },
     {
       id: 'express',
-      name: locale === 'tr' ? 'Hızlı Kargo' : 'Express Shipping',
-      description: locale === 'tr' ? 'DHL Express ile teslimat' : 'Delivery via DHL Express',
+      name: t('expressShipping'),
+      description: t('expressShippingDesc'),
       price: 59.99,
-      estimatedDays: locale === 'tr' ? '1-2 iş günü' : '1-2 business days',
+      estimatedDays: t('expressShippingDays'),
     },
     {
       id: 'free',
-      name: locale === 'tr' ? 'Ücretsiz Kargo' : 'Free Shipping',
-      description: locale === 'tr' ? '500 TL üzeri siparişlerde' : 'For orders over 500 TL',
+      name: t('freeShipping'),
+      description: t('freeShippingDesc'),
       price: 0,
-      estimatedDays: locale === 'tr' ? '5-7 iş günü' : '5-7 business days',
+      estimatedDays: t('freeShippingDays'),
     },
   ];
 
@@ -242,9 +171,9 @@ export default function CheckoutPage() {
   if (items.length === 0 && currentStep !== 'confirmation') {
     return (
       <div className="container mx-auto px-4 py-16 text-center">
-        <h1 className="text-2xl font-bold mb-4">{t.emptyCart}</h1>
+        <h1 className="text-2xl font-bold mb-4">{t('emptyCart')}</h1>
         <Button asChild variant="gold">
-          <Link href={`/${locale}/urunler`}>{t.continueShopping}</Link>
+          <Link href={`/${locale}/urunler`}>{t('continueShopping')}</Link>
         </Button>
       </div>
     );
@@ -258,9 +187,9 @@ export default function CheckoutPage() {
           {STEPS.map((step, index) => (
             <div key={step} className="flex items-center">
               <div
-                className={`flex items-center justify-center w-10 h-10 rounded-full ${
+                className={`flex items-center justify-center w-10 h-10 rounded-full transition-colors ${
                   index <= stepIndex
-                    ? 'bg-[#D4AF37] text-white'
+                    ? 'bg-gold text-white'
                     : 'bg-zinc-200 text-zinc-500'
                 }`}
               >
@@ -277,15 +206,15 @@ export default function CheckoutPage() {
               </div>
               <span
                 className={`ml-2 text-sm font-medium hidden sm:inline ${
-                  index <= stepIndex ? 'text-[#D4AF37]' : 'text-zinc-500'
+                  index <= stepIndex ? 'text-gold' : 'text-zinc-500'
                 }`}
               >
-                {t[step]}
+                {t(step)}
               </span>
               {index < STEPS.length - 1 && (
                 <div
                   className={`w-12 h-1 mx-4 rounded ${
-                    index < stepIndex ? 'bg-[#D4AF37]' : 'bg-zinc-200'
+                    index < stepIndex ? 'bg-gold' : 'bg-zinc-200'
                   }`}
                 />
               )}
@@ -307,57 +236,64 @@ export default function CheckoutPage() {
             {currentStep === 'address' && (
               <Card>
                 <CardHeader>
-                  <CardTitle>{t.shippingAddress}</CardTitle>
+                  <CardTitle>{t('shippingAddress')}</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <form onSubmit={handleSubmit(onAddressSubmit)} className="space-y-4">
                     <Input
-                      label={t.title}
+                      label={t('title')}
                       {...register('title')}
                       error={errors.title?.message}
                       placeholder="Ev, İş, vb."
                     />
                     <div className="grid grid-cols-2 gap-4">
                       <Input
-                        label={t.firstName}
+                        label={t('firstName')}
                         {...register('firstName')}
                         error={errors.firstName?.message}
                       />
                       <Input
-                        label={t.lastName}
+                        label={t('lastName')}
                         {...register('lastName')}
                         error={errors.lastName?.message}
                       />
                     </div>
+                    <div>
+                      <label className="block text-sm font-medium mb-1.5">{t('phone')}</label>
+                      <FormattedPhoneInput
+                        value={phoneValue}
+                        onChange={(e) => {
+                          setPhoneValue(e.target.value);
+                          setValue('phone', e.target.value.replace(/\s/g, ''));
+                        }}
+                        placeholder="+90 5XX XXX XX XX"
+                      />
+                      {errors.phone && (
+                        <p className="text-red-500 text-sm mt-1">{errors.phone.message}</p>
+                      )}
+                    </div>
                     <Input
-                      label={t.phone}
-                      type="tel"
-                      {...register('phone')}
-                      error={errors.phone?.message}
-                      placeholder="+90 5XX XXX XX XX"
-                    />
-                    <Input
-                      label={t.street}
+                      label={t('street')}
                       {...register('street')}
                       error={errors.street?.message}
                     />
                     <Input
-                      label={t.apartment}
+                      label={t('apartment')}
                       {...register('apartment')}
                     />
                     <div className="grid grid-cols-3 gap-4">
                       <Input
-                        label={t.city}
+                        label={t('city')}
                         {...register('city')}
                         error={errors.city?.message}
                       />
                       <Input
-                        label={t.district}
+                        label={t('district')}
                         {...register('district')}
                         error={errors.district?.message}
                       />
                       <Input
-                        label={t.postalCode}
+                        label={t('postalCode')}
                         {...register('postalCode')}
                         error={errors.postalCode?.message}
                       />
@@ -372,12 +308,12 @@ export default function CheckoutPage() {
                         className="rounded"
                       />
                       <label htmlFor="useSameAddress" className="text-sm">
-                        {t.useSameAddress}
+                        {t('useSameAddress')}
                       </label>
                     </div>
 
                     <Button type="submit" variant="gold" className="w-full">
-                      {t.continue}
+                      {t('continue')}
                       <ChevronRight className="ml-2 h-4 w-4" />
                     </Button>
                   </form>
@@ -389,7 +325,7 @@ export default function CheckoutPage() {
             {currentStep === 'shipping' && (
               <Card>
                 <CardHeader>
-                  <CardTitle>{t.selectShipping}</CardTitle>
+                  <CardTitle>{t('selectShipping')}</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
                   {shippingOptions
@@ -398,10 +334,10 @@ export default function CheckoutPage() {
                       <button
                         key={option.id}
                         onClick={() => setSelectedShipping(option)}
-                        className={`w-full p-4 border rounded-lg text-left transition-colors ${
+                        className={`w-full p-4 border rounded-lg text-left transition-all ${
                           selectedShipping?.id === option.id
-                            ? 'border-[#D4AF37] bg-[#D4AF37]/10'
-                            : 'border-zinc-200 hover:border-zinc-300'
+                            ? 'border-gold bg-gold-subtle shadow-sm'
+                            : 'border-zinc-200 hover:border-gold/50'
                         }`}
                       >
                         <div className="flex justify-between items-start">
@@ -414,11 +350,9 @@ export default function CheckoutPage() {
                               {option.estimatedDays}
                             </div>
                           </div>
-                          <div className="font-semibold text-[#D4AF37]">
+                          <div className="font-semibold text-gold">
                             {option.price === 0
-                              ? locale === 'tr'
-                                ? 'Ücretsiz'
-                                : 'Free'
+                              ? t('free')
                               : formatPrice(option.price, locale)}
                           </div>
                         </div>
@@ -431,7 +365,7 @@ export default function CheckoutPage() {
                       onClick={() => setCurrentStep('address')}
                     >
                       <ChevronLeft className="mr-2 h-4 w-4" />
-                      {t.back}
+                      {t('back')}
                     </Button>
                     <Button
                       variant="gold"
@@ -439,7 +373,7 @@ export default function CheckoutPage() {
                       onClick={handleShippingSelect}
                       disabled={!selectedShipping}
                     >
-                      {t.continue}
+                      {t('continue')}
                       <ChevronRight className="ml-2 h-4 w-4" />
                     </Button>
                   </div>
@@ -451,39 +385,53 @@ export default function CheckoutPage() {
             {currentStep === 'payment' && (
               <Card>
                 <CardHeader>
-                  <CardTitle>{t.paymentMethod}</CardTitle>
+                  <CardTitle>{t('paymentMethod')}</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-6">
-                  <div className="p-4 border rounded-lg border-[#D4AF37] bg-[#D4AF37]/10">
-                    <div className="flex items-center gap-3 mb-4">
-                      <CreditCard className="h-6 w-6 text-[#D4AF37]" />
-                      <span className="font-medium">{t.creditCard}</span>
+                  <div className="p-5 border-2 rounded-xl border-gold bg-gold-subtle">
+                    <div className="flex items-center gap-3 mb-5">
+                      <CreditCard className="h-6 w-6 text-gold" />
+                      <span className="font-medium">{t('creditCard')}</span>
                     </div>
                     <div className="space-y-4">
-                      <Input
-                        label={t.cardNumber}
-                        placeholder="1234 5678 9012 3456"
-                      />
-                      <Input
-                        label={t.cardName}
-                        placeholder="JOHN DOE"
-                      />
+                      <div>
+                        <label className="block text-sm font-medium mb-1.5">{t('cardNumber')}</label>
+                        <FormattedCardInput
+                          value={cardNumber}
+                          onChange={(e) => setCardNumber(e.target.value)}
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium mb-1.5">{t('cardName')}</label>
+                        <Input
+                          value={cardName}
+                          onChange={(e) => setCardName(e.target.value.toUpperCase())}
+                          placeholder="JOHN DOE"
+                          className="uppercase"
+                        />
+                      </div>
                       <div className="grid grid-cols-2 gap-4">
-                        <Input
-                          label={t.expiryDate}
-                          placeholder="MM/YY"
-                        />
-                        <Input
-                          label={t.cvv}
-                          placeholder="123"
-                        />
+                        <div>
+                          <label className="block text-sm font-medium mb-1.5">{t('expiryDate')}</label>
+                          <FormattedExpiryInput
+                            value={cardExpiry}
+                            onChange={(e) => setCardExpiry(e.target.value)}
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-sm font-medium mb-1.5">{t('cvv')}</label>
+                          <FormattedCVVInput
+                            value={cardCVV}
+                            onChange={(e) => setCardCVV(e.target.value)}
+                          />
+                        </div>
                       </div>
                     </div>
                   </div>
 
                   <div className="flex items-center gap-2 text-sm text-muted-foreground">
                     <Lock className="h-4 w-4" />
-                    <span>{t.securePayment}</span>
+                    <span>{t('securePayment')}</span>
                   </div>
 
                   <div className="flex gap-4">
@@ -492,7 +440,7 @@ export default function CheckoutPage() {
                       onClick={() => setCurrentStep('shipping')}
                     >
                       <ChevronLeft className="mr-2 h-4 w-4" />
-                      {t.back}
+                      {t('back')}
                     </Button>
                     <Button
                       variant="gold"
@@ -500,7 +448,7 @@ export default function CheckoutPage() {
                       onClick={handlePayment}
                       disabled={isProcessing}
                     >
-                      {isProcessing ? t.processing : t.placeOrder}
+                      {isProcessing ? t('processing') : t('placeOrder')}
                     </Button>
                   </div>
                 </CardContent>
@@ -514,17 +462,17 @@ export default function CheckoutPage() {
                   <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto">
                     <Check className="h-10 w-10 text-green-600" />
                   </div>
-                  <h2 className="text-2xl font-bold">{t.orderPlaced}</h2>
-                  <p className="text-muted-foreground">{t.orderEmail}</p>
+                  <h2 className="text-2xl font-bold">{t('orderPlaced')}</h2>
+                  <p className="text-muted-foreground">{t('orderEmail')}</p>
                   <div className="flex flex-col sm:flex-row gap-4 justify-center pt-4">
                     <Button asChild variant="gold">
                       <Link href={`/${locale}/hesabim/siparisler`}>
-                        {t.viewOrders}
+                        {t('viewOrders')}
                       </Link>
                     </Button>
                     <Button asChild variant="outline">
                       <Link href={`/${locale}/urunler`}>
-                        {t.continueShopping}
+                        {t('continueShopping')}
                       </Link>
                     </Button>
                   </div>
@@ -539,13 +487,17 @@ export default function CheckoutPage() {
           <div className="lg:col-span-1">
             <Card className="sticky top-24">
               <CardHeader>
-                <CardTitle>{t.orderSummary}</CardTitle>
+                <CardTitle>{t('orderSummary')}</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="space-y-3 max-h-64 overflow-y-auto">
                   {items.map((item: CartItem) => (
                     <div key={item.variantId} className="flex gap-3">
-                      <div className="w-12 h-12 bg-zinc-100 rounded flex-shrink-0" />
+                      <div className="relative w-12 h-12 bg-zinc-100 rounded flex-shrink-0 overflow-hidden">
+                        {item.image && (
+                          <Image src={item.image} alt={item.name} fill sizes="48px" className="object-cover" />
+                        )}
+                      </div>
                       <div className="flex-1 min-w-0">
                         <p className="text-sm font-medium line-clamp-1">{item.name}</p>
                         <p className="text-xs text-muted-foreground">x{item.quantity}</p>
@@ -559,24 +511,22 @@ export default function CheckoutPage() {
 
                 <div className="border-t pt-4 space-y-2">
                   <div className="flex justify-between text-sm">
-                    <span className="text-muted-foreground">{t.subtotal}</span>
+                    <span className="text-muted-foreground">{t('subtotal')}</span>
                     <span>{formatPrice(subtotal, locale)}</span>
                   </div>
                   <div className="flex justify-between text-sm">
-                    <span className="text-muted-foreground">{t.shippingCost}</span>
+                    <span className="text-muted-foreground">{t('shippingCost')}</span>
                     <span>
                       {selectedShipping
                         ? selectedShipping.price === 0
-                          ? locale === 'tr'
-                            ? 'Ücretsiz'
-                            : 'Free'
+                          ? t('free')
                           : formatPrice(shippingCost, locale)
                         : '-'}
                     </span>
                   </div>
                   <div className="flex justify-between text-lg font-bold border-t pt-2">
-                    <span>{t.total}</span>
-                    <span className="text-[#D4AF37]">{formatPrice(total, locale)}</span>
+                    <span>{t('total')}</span>
+                    <span className="text-gold">{formatPrice(total, locale)}</span>
                   </div>
                 </div>
               </CardContent>

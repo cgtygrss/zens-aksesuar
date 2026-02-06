@@ -4,13 +4,16 @@ import { useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
-import { Heart, ShoppingBag, ChevronLeft, ChevronRight, Share2, Loader2 } from 'lucide-react';
+import { Heart, ShoppingBag, ChevronLeft, ChevronRight, Loader2, Check, Sparkles } from 'lucide-react';
 import { useSession } from 'next-auth/react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { trpc } from '@/lib/trpc/client';
 import { formatPrice } from '@/lib/utils';
 import { useCartStore } from '@/stores/cart';
+import { ShareDialog } from '@/components/ui/share-dialog';
+import { useTranslations } from 'next-intl';
 
 // Type interfaces for product data
 interface ProductImage {
@@ -36,8 +39,10 @@ export default function ProductPage() {
   const [quantity, setQuantity] = useState(1);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [isFavoriteLoading, setIsFavoriteLoading] = useState(false);
+  const [addedToCart, setAddedToCart] = useState(false);
   
   const { addItem, openCart } = useCartStore();
+  const t = useTranslations('productDetail');
   
   const addToWishlist = trpc.user.addToWishlist.useMutation();
   const removeFromWishlist = trpc.user.removeFromWishlist.useMutation();
@@ -54,42 +59,6 @@ export default function ProductPage() {
   );
   
   const isInWishlist = wishlistStatus?.isInWishlist;
-
-  const t = locale === 'tr' ? {
-    backToProducts: 'Ürünlere Dön',
-    addToCart: 'Sepete Ekle',
-    buyNow: 'Hemen Al',
-    addToWishlist: 'Favorilere Ekle',
-    removeFromWishlist: 'Favorilerden Çıkar',
-    share: 'Paylaş',
-    description: 'Açıklama',
-    specifications: 'Özellikler',
-    material: 'Malzeme',
-    sku: 'Stok Kodu',
-    inStock: 'Stokta',
-    outOfStock: 'Stokta Yok',
-    quantity: 'Adet',
-    selectVariant: 'Varyant Seçin',
-    notFound: 'Ürün bulunamadı',
-    loginToFavorite: 'Favorilere eklemek için giriş yapın',
-  } : {
-    backToProducts: 'Back to Products',
-    addToCart: 'Add to Cart',
-    buyNow: 'Buy Now',
-    addToWishlist: 'Add to Wishlist',
-    removeFromWishlist: 'Remove from Wishlist',
-    share: 'Share',
-    description: 'Description',
-    specifications: 'Specifications',
-    material: 'Material',
-    sku: 'SKU',
-    inStock: 'In Stock',
-    outOfStock: 'Out of Stock',
-    quantity: 'Quantity',
-    selectVariant: 'Select Variant',
-    notFound: 'Product not found',
-    loginToFavorite: 'Login to add to favorites',
-  };
 
   const handleToggleFavorite = async () => {
     if (!session) {
@@ -131,14 +100,18 @@ export default function ProductPage() {
       isBundle: false,
     });
     
-    openCart();
+    setAddedToCart(true);
+    setTimeout(() => {
+      setAddedToCart(false);
+      openCart();
+    }, 1200);
   };
 
   if (isLoading) {
     return (
       <div className="container mx-auto px-4 py-8">
         <div className="flex justify-center items-center py-20">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#D4AF37]" />
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gold" />
         </div>
       </div>
     );
@@ -148,9 +121,9 @@ export default function ProductPage() {
     return (
       <div className="container mx-auto px-4 py-8">
         <div className="text-center py-20">
-          <p className="text-muted-foreground">{t.notFound}</p>
+          <p className="text-muted-foreground">{t('notFound')}</p>
           <Button asChild className="mt-4">
-            <Link href={`/${localeValue}/urunler`}>{t.backToProducts}</Link>
+            <Link href={`/${localeValue}/urunler`}>{t('backToProducts')}</Link>
           </Button>
         </div>
       </div>
@@ -169,7 +142,7 @@ export default function ProductPage() {
         className="inline-flex items-center text-sm text-muted-foreground hover:text-foreground mb-6"
       >
         <ChevronLeft className="h-4 w-4 mr-1" />
-        {t.backToProducts}
+        {t('backToProducts')}
       </Link>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
@@ -181,7 +154,9 @@ export default function ProductPage() {
                 src={product.images[selectedImageIndex]?.url || '/placeholder.jpg'}
                 alt={product.name}
                 fill
+                sizes="(max-width: 1024px) 100vw, 50vw"
                 className="object-cover"
+                priority
               />
             ) : (
               <div className="w-full h-full flex items-center justify-center text-zinc-400">
@@ -229,7 +204,7 @@ export default function ProductPage() {
                   onClick={() => setSelectedImageIndex(idx)}
                   className={`w-20 h-20 rounded-md overflow-hidden flex-shrink-0 border-2 transition-colors ${
                     idx === selectedImageIndex
-                      ? 'border-[#D4AF37]'
+                      ? 'border-gold'
                       : 'border-transparent'
                   }`}
                 >
@@ -255,19 +230,19 @@ export default function ProductPage() {
           <h1 className="text-3xl font-bold">{product.name}</h1>
           
           <div className="flex items-center gap-4">
-            <span className="text-3xl font-bold text-[#D4AF37]">
+            <span className="text-3xl font-bold text-gold">
               {formatPrice(displayPrice, localeValue)}
             </span>
           </div>
 
           <Badge variant={isInStock ? 'success' : 'destructive'}>
-            {isInStock ? t.inStock : t.outOfStock}
+            {isInStock ? t('inStock') : t('outOfStock')}
           </Badge>
 
           {/* Variants */}
           {product.variants && product.variants.length > 1 && (
             <div className="space-y-2">
-              <label className="text-sm font-medium">{t.selectVariant}</label>
+              <label className="text-sm font-medium">{t('selectVariant')}</label>
               <div className="flex flex-wrap gap-2">
                 {product.variants.map((variant: ProductVariant, idx: number) => (
                   <button
@@ -275,7 +250,7 @@ export default function ProductPage() {
                     onClick={() => setSelectedVariantIndex(idx)}
                     className={`px-4 py-2 rounded-md border text-sm transition-colors ${
                       idx === selectedVariantIndex
-                        ? 'border-[#D4AF37] bg-[#D4AF37]/10 text-[#D4AF37]'
+                        ? 'border-gold bg-gold/10 text-gold'
                         : 'border-zinc-200 hover:border-zinc-300'
                     }`}
                   >
@@ -288,7 +263,7 @@ export default function ProductPage() {
 
           {/* Quantity */}
           <div className="space-y-2">
-            <label className="text-sm font-medium">{t.quantity}</label>
+            <label className="text-sm font-medium">{t('quantity')}</label>
             <div className="flex items-center gap-2">
               <Button
                 variant="outline"
@@ -310,23 +285,58 @@ export default function ProductPage() {
 
           {/* Actions */}
           <div className="flex gap-4">
-            <Button
-              size="lg"
-              variant="gold"
-              className="flex-1"
-              onClick={handleAddToCart}
-              disabled={!isInStock}
-            >
-              <ShoppingBag className="h-5 w-5 mr-2" />
-              {t.addToCart}
-            </Button>
+            <motion.div className="flex-1">
+              <Button
+                size="lg"
+                variant="gold"
+                className="w-full relative overflow-hidden"
+                onClick={handleAddToCart}
+                disabled={!isInStock || addedToCart}
+              >
+                <AnimatePresence mode="wait">
+                  {addedToCart ? (
+                    <motion.span
+                      key="success"
+                      initial={{ scale: 0, opacity: 0 }}
+                      animate={{ scale: 1, opacity: 1 }}
+                      exit={{ scale: 0, opacity: 0 }}
+                      className="flex items-center gap-2"
+                    >
+                      <Check className="h-5 w-5" />
+                      <Sparkles className="h-4 w-4" />
+                      {t('addedToCart')}
+                    </motion.span>
+                  ) : (
+                    <motion.span
+                      key="default"
+                      initial={{ scale: 0.8, opacity: 0 }}
+                      animate={{ scale: 1, opacity: 1 }}
+                      exit={{ scale: 0.8, opacity: 0 }}
+                      className="flex items-center gap-2"
+                    >
+                      <ShoppingBag className="h-5 w-5" />
+                      {t('addToCart')}
+                    </motion.span>
+                  )}
+                </AnimatePresence>
+                {addedToCart && (
+                  <motion.div
+                    initial={{ scale: 0, opacity: 0.6 }}
+                    animate={{ scale: 3, opacity: 0 }}
+                    transition={{ duration: 0.8 }}
+                    className="absolute inset-0 bg-green-400 rounded-full"
+                    style={{ originX: 0.5, originY: 0.5 }}
+                  />
+                )}
+              </Button>
+            </motion.div>
             <Button 
               variant="outline" 
               size="icon"
               onClick={handleToggleFavorite}
               disabled={isFavoriteLoading}
               className={isInWishlist ? 'text-red-500 border-red-500 hover:bg-red-50' : ''}
-              title={isInWishlist ? t.removeFromWishlist : t.addToWishlist}
+              title={isInWishlist ? t('removeFromWishlist') : t('addToWishlist')}
             >
               {isFavoriteLoading ? (
                 <Loader2 className="h-5 w-5 animate-spin" />
@@ -334,14 +344,16 @@ export default function ProductPage() {
                 <Heart className={`h-5 w-5 ${isInWishlist ? 'fill-current' : ''}`} />
               )}
             </Button>
-            <Button variant="outline" size="icon">
-              <Share2 className="h-5 w-5" />
-            </Button>
+            <ShareDialog
+              url={typeof window !== 'undefined' ? window.location.href : ''}
+              title={product.name}
+              description={product.description || product.shortDescription || ''}
+            />
           </div>
 
           {/* Description */}
           <div className="pt-6 border-t">
-            <h3 className="font-semibold mb-2">{t.description}</h3>
+            <h3 className="font-semibold mb-2">{t('description')}</h3>
             <p className="text-muted-foreground">
               {product.description || product.shortDescription}
             </p>
@@ -349,10 +361,10 @@ export default function ProductPage() {
 
           {/* Specifications */}
           <div className="pt-6 border-t">
-            <h3 className="font-semibold mb-4">{t.specifications}</h3>
+            <h3 className="font-semibold mb-4">{t('specifications')}</h3>
             <dl className="space-y-2">
               <div className="flex justify-between">
-                <dt className="text-muted-foreground">{t.sku}</dt>
+                <dt className="text-muted-foreground">{t('sku')}</dt>
                 <dd className="font-medium">{selectedVariant?.sku || product.slug.toUpperCase()}</dd>
               </div>
               {product.slotType && product.slotType !== 'NONE' && (

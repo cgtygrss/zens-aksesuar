@@ -134,7 +134,7 @@ function LoginForm() {
           <div className="text-center">
             <Link
               href={`/${locale}/sifremi-unuttum`}
-              className="text-sm text-muted-foreground hover:text-[#D4AF37]"
+              className="text-sm text-muted-foreground hover:text-gold"
             >
               {t.forgotPassword}
             </Link>
@@ -190,7 +190,7 @@ function LoginForm() {
 
           <div className="text-center text-sm">
             <span className="text-muted-foreground">{t.noAccount} </span>
-            <Link href={`/${locale}/kayit`} className="text-[#D4AF37] hover:underline font-medium">
+            <Link href={`/${locale}/kayit`} className="text-gold hover:underline font-medium">
               {t.register}
             </Link>
           </div>

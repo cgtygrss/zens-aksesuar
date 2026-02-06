@@ -18,7 +18,7 @@ const badgeVariants = cva(
           'border-transparent bg-green-100 text-green-800 dark:bg-green-800 dark:text-green-100',
         warning:
           'border-transparent bg-yellow-100 text-yellow-800 dark:bg-yellow-800 dark:text-yellow-100',
-        gold: 'border-transparent bg-[#D4AF37]/10 text-[#D4AF37]',
+        gold: 'border-transparent bg-gold/10 text-gold',
       },
     },
     defaultVariants: {

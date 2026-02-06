@@ -15,6 +15,9 @@ import { Cart, CartItem } from "./models/cart";
 import { Order, OrderItem, Payment } from "./models/order";
 import bcrypt from 'bcryptjs';
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type AnyDoc = any;
+
 async function seed() {
   if (!process.env.MONGODB_URI) {
     throw new Error('Missing MONGODB_URI in environment');
@@ -23,14 +26,23 @@ async function seed() {
 
   // Example seed data
   const categories = [
-    { slug: 'rings', nameEn: 'Rings', nameTr: 'Yüzükler', descEn: 'Rings category', descTr: 'Yüzük kategorisi' },
-    { slug: 'necklaces', nameEn: 'Necklaces', nameTr: 'Kolyeler', descEn: 'Necklaces category', descTr: 'Kolye kategorisi' },
-    { slug: 'bracelets', nameEn: 'Bracelets', nameTr: 'Bilezikler', descEn: 'Bracelets category', descTr: 'Bilezik kategorisi' },
+    { slug: 'rings', nameEn: 'Rings', nameTr: 'Yüzükler', descEn: 'Beautiful rings for all occasions', descTr: 'Her durum için güzel yüzükler', position: 1, isActive: true },
+    { slug: 'necklaces', nameEn: 'Necklaces', nameTr: 'Kolyeler', descEn: 'Elegant necklaces and pendants', descTr: 'Zarif kolyeler ve pandantifler', position: 2, isActive: true },
+    { slug: 'bracelets', nameEn: 'Bracelets', nameTr: 'Bilezikler', descEn: 'Stunning bracelets and bangles', descTr: 'Muhteşem bilezikler ve kelepçeler', position: 3, isActive: true },
+    { slug: 'earrings', nameEn: 'Earrings', nameTr: 'Küpeler', descEn: 'Gorgeous earrings collection', descTr: 'Muhteşem küpe koleksiyonu', position: 4, isActive: true },
+    { slug: 'watches', nameEn: 'Watches', nameTr: 'Saatler', descEn: 'Luxury watches and timepieces', descTr: 'Lüks saatler', position: 5, isActive: true },
+    { slug: 'anklets', nameEn: 'Anklets', nameTr: 'Halhallar', descEn: 'Delicate anklets for summer', descTr: 'Yaz için zarif halhallar', position: 6, isActive: true },
   ];
   const materials = [
-    { code: 'GOLD', nameEn: 'Gold', nameTr: 'Altın', color: '#D4AF37' },
-    { code: 'SILVER', nameEn: 'Silver', nameTr: 'Gümüş', color: '#C0C0C0' },
-    { code: 'PLATINUM', nameEn: 'Platinum', nameTr: 'Platin', color: '#E5E4E2' },
+    { code: 'GOLD', nameEn: 'Gold', nameTr: 'Altın', color: '#D4AF37', priceMultiplier: '1.5', isActive: true },
+    { code: 'SILVER', nameEn: 'Silver', nameTr: 'Gümüş', color: '#C0C0C0', priceMultiplier: '1.0', isActive: true },
+    { code: 'ROSE_GOLD', nameEn: 'Rose Gold', nameTr: 'Pembe Altın', color: '#B76E79', priceMultiplier: '1.6', isActive: true },
+    { code: 'PLATINUM', nameEn: 'Platinum', nameTr: 'Platin', color: '#E5E4E2', priceMultiplier: '2.0', isActive: true },
+    { code: 'STEEL', nameEn: 'Stainless Steel', nameTr: 'Paslanmaz Çelik', color: '#71797E', priceMultiplier: '0.8', isActive: true },
+    { code: 'BRONZE', nameEn: 'Bronze', nameTr: 'Bronz', color: '#CD7F32', priceMultiplier: '0.9', isActive: true },
+    { code: 'COPPER', nameEn: 'Copper', nameTr: 'Bakır', color: '#B87333', priceMultiplier: '0.85', isActive: true },
+    { code: 'TITANIUM', nameEn: 'Titanium', nameTr: 'Titanyum', color: '#878681', priceMultiplier: '1.3', isActive: true },
+    { code: 'WHITE_GOLD', nameEn: 'White Gold', nameTr: 'Beyaz Altın', color: '#FFFFF0', priceMultiplier: '1.7', isActive: true },
   ];
   const jewelryTypes = [
     {
@@ -66,49 +78,49 @@ async function seed() {
   await Product.deleteMany({});
 
   const insertedCategories = await Category.insertMany(categories);
-  const insertedMaterials = await Material.insertMany(materials);
+  const insertedMaterials: AnyDoc[] = await Material.insertMany(materials);
   const insertedJewelryTypes = await JewelryType.insertMany(jewelryTypes);
 
   // Seed products linked to categories and jewelry types
-  const products = [] as any[];
+  const products = [] as Record<string, unknown>[];
+  
+  // Product names and prices for variety
+  const productVariants = [
+    { suffix: 'classic', nameEn: 'Classic', nameTr: 'Klasik', price: '199.99', isFeatured: false },
+    { suffix: 'modern', nameEn: 'Modern', nameTr: 'Modern', price: '299.99', isFeatured: true },
+    { suffix: 'elegant', nameEn: 'Elegant', nameTr: 'Zarif', price: '449.99', isFeatured: true },
+    { suffix: 'minimalist', nameEn: 'Minimalist', nameTr: 'Minimalist', price: '179.99', isFeatured: false },
+    { suffix: 'luxury', nameEn: 'Luxury', nameTr: 'Lüks', price: '899.99', isFeatured: true },
+    { suffix: 'vintage', nameEn: 'Vintage', nameTr: 'Vintage', price: '349.99', isFeatured: false },
+  ];
+
+  let productIndex = 0;
   for (const cat of insertedCategories) {
     // choose a jewelry type for this category when applicable
     const jt = insertedJewelryTypes.find((j) => j.slug === (cat.slug === 'rings' ? 'engagement' : cat.slug === 'necklaces' ? 'fashion' : 'wedding')) || insertedJewelryTypes[0];
 
-    products.push({
-      categoryId: cat._id,
-      jewelryTypeId: jt._id,
-      sku: `${cat.slug.toUpperCase()}-001`,
-      slug: `${cat.slug}-classic-001`,
-      nameEn: `${cat.nameEn} Classic`,
-      nameTr: `${cat.nameTr} Klasik`,
-      descEn: `Beautiful ${cat.nameEn.toLowerCase()} crafted with care.`,
-      descTr: `Güzel ${cat.nameTr.toLowerCase()} titizlikle üretilmiştir.`,
-      basePriceTRY: mongoose.Types.Decimal128.fromString('199.99'),
-      slotType: 'NONE',
-      tags: [cat.slug, 'classic'],
-      isFeatured: false,
-      isActive: true,
-    });
-
-    products.push({
-      categoryId: cat._id,
-      jewelryTypeId: jt._id,
-      sku: `${cat.slug.toUpperCase()}-002`,
-      slug: `${cat.slug}-modern-002`,
-      nameEn: `${cat.nameEn} Modern`,
-      nameTr: `${cat.nameTr} Modern`,
-      descEn: `Modern ${cat.nameEn.toLowerCase()} for everyday wear.`,
-      descTr: `Günlük kullanım için modern ${cat.nameTr.toLowerCase()}.`,
-      basePriceTRY: mongoose.Types.Decimal128.fromString('299.99'),
-      slotType: 'NONE',
-      tags: [cat.slug, 'modern'],
-      isFeatured: true,
-      isActive: true,
-    });
+    for (const variant of productVariants) {
+      productIndex++;
+      products.push({
+        categoryId: cat._id,
+        jewelryTypeId: jt._id,
+        sku: `${cat.slug.toUpperCase()}-${String(productIndex).padStart(3, '0')}`,
+        slug: `${cat.slug}-${variant.suffix}-${String(productIndex).padStart(3, '0')}`,
+        nameEn: `${cat.nameEn} ${variant.nameEn}`,
+        nameTr: `${cat.nameTr} ${variant.nameTr}`,
+        descEn: `Beautiful ${variant.nameEn.toLowerCase()} ${cat.nameEn.toLowerCase()} crafted with care and precision.`,
+        descTr: `Güzel ${variant.nameTr.toLowerCase()} ${cat.nameTr.toLowerCase()} özenle ve titizlikle üretilmiştir.`,
+        basePriceTRY: mongoose.Types.Decimal128.fromString(variant.price),
+        slotType: 'NONE',
+        tags: [cat.slug, variant.suffix],
+        isFeatured: variant.isFeatured,
+        isActive: true,
+        position: productIndex,
+      });
+    }
   }
 
-  const insertedProducts = await Product.insertMany(products);
+  const insertedProducts: AnyDoc[] = await Product.insertMany(products);
 
   // ----- Additional collections -----
   await User.deleteMany({});
@@ -150,7 +162,7 @@ async function seed() {
     },
   ];
 
-  const insertedUsers = await User.insertMany(users);
+  const insertedUsers: AnyDoc[] = await User.insertMany(users);
 
   // Addresses for the test user
   const addresses = [
@@ -170,36 +182,45 @@ async function seed() {
     },
   ];
 
-  const insertedAddresses = await Address.insertMany(addresses);
+  const insertedAddresses: AnyDoc[] = await Address.insertMany(addresses);
 
   // Variants and images for products
-  const variants: any[] = [];
-  const images: any[] = [];
+  const variants: Record<string, unknown>[] = [];
+  const images: Record<string, unknown>[] = [];
   
-  // Use real jewelry images from Unsplash
+  // Use real jewelry images from Unsplash - expanded collection
   const jewelryImages = [
-    'https://images.unsplash.com/photo-1605100804763-247f67b3557e?w=800&h=800&fit=crop', // ring
+    'https://images.unsplash.com/photo-1605100804763-247f67b3557e?w=800&h=800&fit=crop', // ring classic
     'https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=800&h=800&fit=crop', // ring modern
+    'https://images.unsplash.com/photo-1603561591411-07134e71a2a9?w=800&h=800&fit=crop', // ring elegant
     'https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=800&h=800&fit=crop', // necklace
     'https://images.unsplash.com/photo-1611591437281-460bfbe1220a?w=800&h=800&fit=crop', // necklace modern
+    'https://images.unsplash.com/photo-1602751584552-8ba73aad10e1?w=800&h=800&fit=crop', // necklace elegant
     'https://images.unsplash.com/photo-1573408301185-9146fe634ad0?w=800&h=800&fit=crop', // bracelet
     'https://images.unsplash.com/photo-1611652022419-a9419f74343d?w=800&h=800&fit=crop', // bracelet modern
+    'https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?w=800&h=800&fit=crop', // earrings
+    'https://images.unsplash.com/photo-1588444837495-c6cfeb53f32d?w=800&h=800&fit=crop', // earrings modern
+    'https://images.unsplash.com/photo-1524592094714-0f0654e20314?w=800&h=800&fit=crop', // watch
+    'https://images.unsplash.com/photo-1548171915-e79a380a2a4b?w=800&h=800&fit=crop', // anklet
   ];
 
   for (let i = 0; i < insertedProducts.length; i++) {
     const p = insertedProducts[i];
-    const material = insertedMaterials[0];
-    const vsku = `${p.slug.toUpperCase()}-V1`;
+    // Rotate through materials for variety
+    const material = insertedMaterials[i % insertedMaterials.length];
+    const vsku = `${p.sku}-V1`;
     const imageUrl = jewelryImages[i % jewelryImages.length];
+    const basePrice = parseFloat(p.basePriceTRY?.toString() || '199.99');
+    const materialMultiplier = parseFloat(material.priceMultiplier?.toString() || '1');
     
     variants.push({
       productId: p._id,
       materialId: material._id,
       sku: vsku,
-      nameEn: `${p.nameEn} Variant 1`,
-      nameTr: `${p.nameTr} Varyant 1`,
-      priceTRY: mongoose.Types.Decimal128.fromString('249.99'),
-      stock: 50,
+      nameEn: `${p.nameEn} - ${material.nameEn}`,
+      nameTr: `${p.nameTr} - ${material.nameTr}`,
+      priceTRY: mongoose.Types.Decimal128.fromString((basePrice * materialMultiplier).toFixed(2)),
+      stock: Math.floor(Math.random() * 50) + 10,
       images: [imageUrl],
       isDefault: true,
       isActive: true,
@@ -214,12 +235,13 @@ async function seed() {
     });
   }
 
-  const insertedVariants = await ProductVariant.insertMany(variants);
+  const insertedVariants: AnyDoc[] = await ProductVariant.insertMany(variants);
   await ProductImage.insertMany(images);
 
   // Coupon
   const now = new Date();
-  const coupon = await Coupon.create({
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const _coupon = await Coupon.create({
     code: 'WELCOME10',
     type: 'PERCENTAGE',
     value: mongoose.Types.Decimal128.fromString('10'),

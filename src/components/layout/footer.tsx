@@ -1,62 +1,27 @@
 import Link from 'next/link';
 import { Instagram, Facebook, Twitter, Mail, MapPin, Phone, ArrowUpRight } from 'lucide-react';
+import { getTranslations } from 'next-intl/server';
 
 interface FooterProps {
   locale: string;
 }
 
-export function Footer({ locale }: FooterProps) {
-  const t = locale === 'tr' ? {
-    about: 'Hakkımızda',
-    contact: 'İletişim',
-    faq: 'S.S.S.',
-    shipping: 'Kargo Bilgileri',
-    returns: 'İade Koşulları',
-    privacy: 'Gizlilik Politikası',
-    terms: 'Kullanım Koşulları',
-    company: 'Şirket',
-    support: 'Destek',
-    legal: 'Yasal',
-    followUs: 'Bizi Takip Edin',
-    newsletter: 'Bültenimize abone olun',
-    emailPlaceholder: 'E-posta adresiniz',
-    subscribe: 'Abone Ol',
-    rights: 'Tüm hakları saklıdır.',
-    slogan: 'Parçala, Birleştir, Kendin Ol',
-    description: 'Modüler takı parçalarını birleştirerek kendi benzersiz aksesuarlarınızı tasarlayın.',
-  } : {
-    about: 'About Us',
-    contact: 'Contact',
-    faq: 'FAQ',
-    shipping: 'Shipping Info',
-    returns: 'Return Policy',
-    privacy: 'Privacy Policy',
-    terms: 'Terms of Service',
-    company: 'Company',
-    support: 'Support',
-    legal: 'Legal',
-    followUs: 'Follow Us',
-    newsletter: 'Subscribe to our newsletter',
-    emailPlaceholder: 'Your email address',
-    subscribe: 'Subscribe',
-    rights: 'All rights reserved.',
-    slogan: 'Mix, Match, Be Yourself',
-    description: 'Design your own unique accessories by combining modular jewelry parts.',
-  };
+export async function Footer({ locale }: FooterProps) {
+  const t = await getTranslations('footer');
 
   const footerLinks = {
     company: [
-      { label: t.about, href: `/${locale}/hakkimizda` },
-      { label: t.contact, href: `/${locale}/iletisim` },
+      { label: t('about'), href: `/${locale}/hakkimizda` },
+      { label: t('contact'), href: `/${locale}/iletisim` },
     ],
     support: [
-      { label: t.faq, href: `/${locale}/sss` },
-      { label: t.shipping, href: `/${locale}/kargo` },
-      { label: t.returns, href: `/${locale}/iade` },
+      { label: t('faq'), href: `/${locale}/sss` },
+      { label: t('shipping'), href: `/${locale}/kargo` },
+      { label: t('returns'), href: `/${locale}/iade` },
     ],
     legal: [
-      { label: t.privacy, href: `/${locale}/gizlilik` },
-      { label: t.terms, href: `/${locale}/kosullar` },
+      { label: t('privacy'), href: `/${locale}/gizlilik` },
+      { label: t('terms'), href: `/${locale}/kosullar` },
     ],
   };
 
@@ -80,10 +45,10 @@ export function Footer({ locale }: FooterProps) {
               </span>
             </Link>
             <p className="text-warm-sand text-sm leading-relaxed max-w-xs">
-              {t.description}
+              {t('description')}
             </p>
             <p className="text-gold-light text-sm font-medium italic">
-              &ldquo;{t.slogan}&rdquo;
+              &ldquo;{t('slogan')}&rdquo;
             </p>
             
             {/* Social Links */}
@@ -106,7 +71,7 @@ export function Footer({ locale }: FooterProps) {
             {/* Company */}
             <div>
               <h3 className="text-white font-semibold text-sm uppercase tracking-wider mb-4">
-                {t.company}
+                {t('company')}
               </h3>
               <ul className="space-y-3">
                 {footerLinks.company.map((link) => (
@@ -126,7 +91,7 @@ export function Footer({ locale }: FooterProps) {
             {/* Support */}
             <div>
               <h3 className="text-white font-semibold text-sm uppercase tracking-wider mb-4">
-                {t.support}
+                {t('support')}
               </h3>
               <ul className="space-y-3">
                 {footerLinks.support.map((link) => (
@@ -146,7 +111,7 @@ export function Footer({ locale }: FooterProps) {
             {/* Legal */}
             <div>
               <h3 className="text-white font-semibold text-sm uppercase tracking-wider mb-4">
-                {t.legal}
+                {t('legal')}
               </h3>
               <ul className="space-y-3">
                 {footerLinks.legal.map((link) => (
@@ -167,14 +132,14 @@ export function Footer({ locale }: FooterProps) {
           {/* Newsletter Column */}
           <div className="lg:col-span-2">
             <h3 className="text-white font-semibold text-sm uppercase tracking-wider mb-4">
-              {t.newsletter}
+              {t('newsletter')}
             </h3>
             <form className="space-y-3">
               <div className="relative">
                 <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-warm-stone" />
                 <input
                   type="email"
-                  placeholder={t.emailPlaceholder}
+                  placeholder={t('emailPlaceholder')}
                   className="w-full bg-white/5 border border-white/10 rounded-lg pl-10 pr-4 py-2.5 text-sm text-white placeholder:text-warm-stone focus:outline-none focus:border-gold transition-colors"
                 />
               </div>
@@ -182,7 +147,7 @@ export function Footer({ locale }: FooterProps) {
                 type="submit"
                 className="w-full bg-gold hover:bg-gold-light text-white font-medium text-sm py-2.5 rounded-lg transition-colors duration-200"
               >
-                {t.subscribe}
+                {t('subscribe')}
               </button>
             </form>
           </div>
@@ -194,7 +159,7 @@ export function Footer({ locale }: FooterProps) {
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className="flex flex-col md:flex-row items-center justify-between gap-4">
             <p className="text-warm-stone text-sm">
-              © {new Date().getFullYear()} Zens Aksesuar. {t.rights}
+              © {new Date().getFullYear()} Zens Aksesuar. {t('rights')}
             </p>
             <div className="flex items-center space-x-6 text-warm-stone text-sm">
               <span className="flex items-center gap-2">
