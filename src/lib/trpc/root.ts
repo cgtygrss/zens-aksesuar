@@ -5,6 +5,7 @@ import { cartRouter } from './routers/cart';
 import { ordersRouter } from './routers/orders';
 import { builderRouter } from './routers/builder';
 import { userRouter } from './routers/user';
+import { trendyolRouter } from './routers/trendyol';
 
 export const appRouter = createTRPCRouter({
   products: productsRouter,
@@ -13,6 +14,7 @@ export const appRouter = createTRPCRouter({
   orders: ordersRouter,
   builder: builderRouter,
   user: userRouter,
+  trendyol: trendyolRouter,
 });
 
 export type AppRouter = typeof appRouter;
