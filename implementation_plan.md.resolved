@@ -1,0 +1,69 @@
+# Implementation Plan: Zens Aksesuar E-Commerce
+
+Based on the approved design document, this plan breaks down the implementation into logical phases. We will build incrementally, ensuring each piece works before moving to the next.
+
+## Phase 1: Project Initialization & Setup
+- Initialize Next.js 14+ with App Router (`npx create-next-app@latest`).
+- Configure Tailwind CSS (as our base for the industrial design aesthetic). Note: In design we mentioned CSS Modules, but we will use Tailwind with custom configuration for faster iteration if acceptable, otherwise we will stick strictly to CSS Modules. (Let's use Next.js's standard Tailwind setup configured for our "matte black, steel tones" aesthetic).
+- Setup `next-intl` for i18n support (TR, EN, FR, AR, DE, ES, RU, ZH).
+- Setup the core folder structure (`app/[locale]`, `app/api`, `models`, `services`, etc.).
+- Add initial global styles (`globals.css`) matching the "Modern & Industrial" aesthetic.
+
+## Phase 2: Database & Core Models
+- Setup MongoDB connection utility using `mongoose`.
+- Implement Mongoose Schemas:
+  - `Product` (with variants as subdocuments)
+  - `User`
+  - `Order`
+  - `Review`
+  - `Promotion`
+- Create an initial seed script to populate a few dummy products for testing.
+
+## Phase 3: UI Component Library
+- Build base UI components following the design aesthetic:
+  - `Button`, `Input`, `Select`, `Modal`
+  - `ProductCard`
+  - `Navbar` & `Footer`
+  - `LanguageSwitcher`
+
+## Phase 4: Customer Pages & Localization
+- Build the `/[locale]` Homepage with Hero banner and featured products.
+- Build the `/[locale]/products` Listing page with filtering logic (category, material, price).
+- Build the `/[locale]/products/[slug]` Product Detail page with variant selection and image gallery.
+- Verify translations work across all 8 languages for basic UI text.
+
+## Phase 5: Authentication
+- Setup `NextAuth.js` with Credentials provider.
+- Build Login, Register, and Forgot Password pages.
+- Create the User Account dashboard (`/[locale]/account`) to show profile and empty state for order history.
+
+## Phase 6: Core E-Commerce Logic (Cart & Checkout UI)
+- Implement global Cart State (using React Context or Zustand).
+- Build the Cart slide-out or page (`/[locale]/cart`).
+- Build the Checkout UI (`/[locale]/checkout`) with address collection.
+- Implement Promo Code validation logic.
+
+## Phase 7: Admin Panel
+- Create the `/admin` route group (protected by middleware requiring Admin role).
+- Build the Admin Dashboard.
+- Impelement Product CRUD interfaces (create/edit products and variants).
+- Implement Order viewing interface.
+
+## Phase 8: External Integrations
+- Integrate **Resend** for transactional emails (Welcome, Order Confirmation).
+- Integrate **AlbarakaPOS** for payment processing at checkout.
+- Integrate **DHL Express API** for shipping label generation and tracking updates.
+
+---
+
+## Verification Plan
+
+### Automated Testing
+- We will write basic unit tests for critical utility functions (like price calculation or variant selection).
+
+### Manual Verification
+- **Visual Check**: Ensure the "Modern & Industrial" aesthetic is consistent.
+- **i18n Check**: Toggle between all 8 languages and verify routing and text updates.
+- **Cart Flow**: Add different variants to cart, check subtotals, apply a promo code.
+- **Admin Flow**: Create a product in the admin panel and ensure it appears on the customer storefront.
+- **Payments**: Test the AlbarakaPOS integration using their sandbox environment.
