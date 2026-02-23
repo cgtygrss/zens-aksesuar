@@ -18,33 +18,16 @@ export default function RegisterPage() {
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setError('');
-
-        if (form.password !== form.confirmPassword) {
-            setError(t('passwordMismatch'));
-            return;
-        }
-
+        if (form.password !== form.confirmPassword) { setError(t('passwordMismatch')); return; }
         setLoading(true);
         try {
-            const res = await fetch('/api/auth/register', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ name: form.name, email: form.email, password: form.password }),
-            });
-
-            if (res.ok) {
-                router.push(`/${locale}/login`);
-            } else {
-                const data = await res.json();
-                setError(data.error || t('registerError'));
-            }
-        } catch {
-            setError(t('registerError'));
-        }
+            const res = await fetch('/api/auth/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: form.name, email: form.email, password: form.password }) });
+            if (res.ok) { router.push(`/${locale}/login`); } else { const data = await res.json(); setError(data.error || t('registerError')); }
+        } catch { setError(t('registerError')); }
         setLoading(false);
     };
 
-    const inputClass = "w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3.5 text-white placeholder:text-white/30 focus:outline-none focus:border-[#d4a574]/50 transition-colors text-sm";
+    const inputStyle = { backgroundColor: 'var(--color-bg-input)', border: '1px solid var(--color-border)', color: 'var(--color-text)' };
 
     return (
         <div className="pt-24 pb-16 px-4 min-h-screen flex items-center justify-center">
@@ -54,46 +37,32 @@ export default function RegisterPage() {
                         <span className="text-gold-gradient">{t('registerTitle')}</span>
                     </h1>
                 </div>
-
-                <form onSubmit={handleSubmit} className="bg-[#111] rounded-2xl p-8 border border-white/5 space-y-5">
+                <form onSubmit={handleSubmit} className="rounded-2xl p-8 space-y-5" style={{ backgroundColor: 'var(--color-bg-card)', border: '1px solid var(--color-border)' }}>
                     {error && (
                         <div className="flex items-center gap-2 text-red-400 text-sm bg-red-400/10 p-3 rounded-xl">
-                            <AlertCircle size={16} />
-                            {error}
+                            <AlertCircle size={16} />{error}
                         </div>
                     )}
-
-                    <div>
-                        <label className="text-white/40 text-xs tracking-wider uppercase mb-2 block">{t('name')}</label>
-                        <input value={form.name} onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))} required className={inputClass} />
-                    </div>
-                    <div>
-                        <label className="text-white/40 text-xs tracking-wider uppercase mb-2 block">{t('email')}</label>
-                        <input type="email" value={form.email} onChange={(e) => setForm((p) => ({ ...p, email: e.target.value }))} required className={inputClass} />
-                    </div>
-                    <div>
-                        <label className="text-white/40 text-xs tracking-wider uppercase mb-2 block">{t('password')}</label>
-                        <input type="password" value={form.password} onChange={(e) => setForm((p) => ({ ...p, password: e.target.value }))} required minLength={6} className={inputClass} />
-                    </div>
-                    <div>
-                        <label className="text-white/40 text-xs tracking-wider uppercase mb-2 block">{t('confirmPassword')}</label>
-                        <input type="password" value={form.confirmPassword} onChange={(e) => setForm((p) => ({ ...p, confirmPassword: e.target.value }))} required className={inputClass} />
-                    </div>
-
-                    <button
-                        type="submit"
-                        disabled={loading}
-                        className="w-full bg-[#d4a574] hover:bg-[#e8c49a] text-[#0a0a0a] py-3.5 rounded-xl font-bold text-sm tracking-wider uppercase flex items-center justify-center gap-2 transition-all disabled:opacity-50"
-                    >
-                        <UserPlus size={18} />
-                        {loading ? '...' : t('registerButton')}
+                    {['name', 'email', 'password', 'confirmPassword'].map((field) => (
+                        <div key={field}>
+                            <label className="text-xs tracking-wider uppercase mb-2 block" style={{ color: 'var(--color-text-muted)' }}>{t(field)}</label>
+                            <input
+                                type={field.includes('password') || field.includes('Password') ? 'password' : field === 'email' ? 'email' : 'text'}
+                                value={form[field as keyof typeof form]}
+                                onChange={(e) => setForm((p) => ({ ...p, [field]: e.target.value }))}
+                                required
+                                minLength={field === 'password' ? 6 : undefined}
+                                className="w-full rounded-xl px-4 py-3.5 focus:outline-none transition-colors text-sm"
+                                style={inputStyle}
+                            />
+                        </div>
+                    ))}
+                    <button type="submit" disabled={loading} className="w-full py-3.5 rounded-xl font-bold text-sm tracking-wider uppercase flex items-center justify-center gap-2 transition-all disabled:opacity-50" style={{ backgroundColor: 'var(--color-gold)', color: 'var(--color-bg)' }}>
+                        <UserPlus size={18} />{loading ? '...' : t('registerButton')}
                     </button>
-
-                    <p className="text-center text-white/40 text-sm">
+                    <p className="text-center text-sm" style={{ color: 'var(--color-text-muted)' }}>
                         {t('hasAccount')}{' '}
-                        <Link href={`/${locale}/login`} className="text-[#d4a574] hover:text-[#e8c49a] transition-colors font-medium">
-                            {t('loginButton')}
-                        </Link>
+                        <Link href={`/${locale}/login`} className="font-medium transition-colors" style={{ color: 'var(--color-gold)' }}>{t('loginButton')}</Link>
                     </p>
                 </form>
             </div>

@@ -21,23 +21,17 @@ export default function LoginPage() {
         e.preventDefault();
         setLoading(true);
         setError('');
-
-        const res = await signIn('credentials', {
-            email,
-            password,
-            redirect: false,
-        });
-
+        const res = await signIn('credentials', { email, password, redirect: false });
         if (res?.error) {
             setError(t('loginError'));
         } else {
-            router.push(`/${locale}`);
+            router.push(`/${locale}/profile`);
             router.refresh();
         }
         setLoading(false);
     };
 
-    const inputClass = "w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3.5 text-white placeholder:text-white/30 focus:outline-none focus:border-[#d4a574]/50 transition-colors text-sm";
+    const inputStyle = { backgroundColor: 'var(--color-bg-input)', border: '1px solid var(--color-border)', color: 'var(--color-text)' };
 
     return (
         <div className="pt-24 pb-16 px-4 min-h-screen flex items-center justify-center">
@@ -47,38 +41,26 @@ export default function LoginPage() {
                         <span className="text-gold-gradient">{t('loginTitle')}</span>
                     </h1>
                 </div>
-
-                <form onSubmit={handleSubmit} className="bg-[#111] rounded-2xl p-8 border border-white/5 space-y-5">
+                <form onSubmit={handleSubmit} className="rounded-2xl p-8 space-y-5" style={{ backgroundColor: 'var(--color-bg-card)', border: '1px solid var(--color-border)' }}>
                     {error && (
                         <div className="flex items-center gap-2 text-red-400 text-sm bg-red-400/10 p-3 rounded-xl">
-                            <AlertCircle size={16} />
-                            {error}
+                            <AlertCircle size={16} />{error}
                         </div>
                     )}
-
                     <div>
-                        <label className="text-white/40 text-xs tracking-wider uppercase mb-2 block">{t('email')}</label>
-                        <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required placeholder="email@example.com" className={inputClass} />
+                        <label className="text-xs tracking-wider uppercase mb-2 block" style={{ color: 'var(--color-text-muted)' }}>{t('email')}</label>
+                        <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required placeholder="email@example.com" className="w-full rounded-xl px-4 py-3.5 focus:outline-none transition-colors text-sm" style={inputStyle} />
                     </div>
                     <div>
-                        <label className="text-white/40 text-xs tracking-wider uppercase mb-2 block">{t('password')}</label>
-                        <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required placeholder="••••••" className={inputClass} />
+                        <label className="text-xs tracking-wider uppercase mb-2 block" style={{ color: 'var(--color-text-muted)' }}>{t('password')}</label>
+                        <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required placeholder="••••••" className="w-full rounded-xl px-4 py-3.5 focus:outline-none transition-colors text-sm" style={inputStyle} />
                     </div>
-
-                    <button
-                        type="submit"
-                        disabled={loading}
-                        className="w-full bg-[#d4a574] hover:bg-[#e8c49a] text-[#0a0a0a] py-3.5 rounded-xl font-bold text-sm tracking-wider uppercase flex items-center justify-center gap-2 transition-all disabled:opacity-50"
-                    >
-                        <LogIn size={18} />
-                        {loading ? '...' : t('loginButton')}
+                    <button type="submit" disabled={loading} className="w-full py-3.5 rounded-xl font-bold text-sm tracking-wider uppercase flex items-center justify-center gap-2 transition-all disabled:opacity-50" style={{ backgroundColor: 'var(--color-gold)', color: 'var(--color-bg)' }}>
+                        <LogIn size={18} />{loading ? '...' : t('loginButton')}
                     </button>
-
-                    <p className="text-center text-white/40 text-sm">
+                    <p className="text-center text-sm" style={{ color: 'var(--color-text-muted)' }}>
                         {t('noAccount')}{' '}
-                        <Link href={`/${locale}/register`} className="text-[#d4a574] hover:text-[#e8c49a] transition-colors font-medium">
-                            {t('registerButton')}
-                        </Link>
+                        <Link href={`/${locale}/register`} className="font-medium transition-colors" style={{ color: 'var(--color-gold)' }}>{t('registerButton')}</Link>
                     </p>
                 </form>
             </div>

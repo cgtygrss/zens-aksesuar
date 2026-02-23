@@ -1,9 +1,8 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useSearchParams } from 'next/navigation';
+import { useSearchParams, useParams } from 'next/navigation';
 import Link from 'next/link';
-import { useParams } from 'next/navigation';
 import { CheckCircle, XCircle, ShoppingBag } from 'lucide-react';
 
 export default function PaymentResultPage() {
@@ -23,10 +22,10 @@ export default function PaymentResultPage() {
                         <div className="w-20 h-20 bg-emerald-500/10 rounded-full flex items-center justify-center mx-auto mb-6 animate-pulse-gold">
                             <CheckCircle size={40} className="text-emerald-400" />
                         </div>
-                        <h1 className="text-2xl font-bold text-white mb-3">{t('checkout.orderConfirmed')}</h1>
-                        <p className="text-white/50 mb-2">{t('checkout.paymentSuccess')}</p>
+                        <h1 className="text-2xl font-bold mb-3" style={{ color: 'var(--color-text)' }}>{t('checkout.orderConfirmed')}</h1>
+                        <p className="mb-2" style={{ color: 'var(--color-text-muted)' }}>{t('checkout.paymentSuccess')}</p>
                         {orderNumber && (
-                            <p className="text-[#d4a574] font-mono text-lg mb-8">
+                            <p className="font-mono text-lg mb-8" style={{ color: 'var(--color-gold)' }}>
                                 {t('checkout.orderNumber')}: {orderNumber}
                             </p>
                         )}
@@ -36,22 +35,15 @@ export default function PaymentResultPage() {
                         <div className="w-20 h-20 bg-red-500/10 rounded-full flex items-center justify-center mx-auto mb-6">
                             <XCircle size={40} className="text-red-400" />
                         </div>
-                        <h1 className="text-2xl font-bold text-white mb-3">{t('checkout.paymentFailed')}</h1>
-                        <p className="text-white/50 mb-8">
+                        <h1 className="text-2xl font-bold mb-3" style={{ color: 'var(--color-text)' }}>{t('checkout.paymentFailed')}</h1>
+                        <p className="mb-8" style={{ color: 'var(--color-text-muted)' }}>
                             {locale === 'tr' ? 'Lütfen tekrar deneyin veya farklı bir kart kullanın.' : 'Please try again or use a different card.'}
                         </p>
                     </>
                 )}
-
-                <div className="flex flex-col sm:flex-row gap-3 justify-center">
-                    <Link
-                        href={`/${locale}/products`}
-                        className="bg-[#d4a574] hover:bg-[#e8c49a] text-[#0a0a0a] px-6 py-3 rounded-xl font-bold text-sm tracking-wider uppercase flex items-center justify-center gap-2 transition-all"
-                    >
-                        <ShoppingBag size={16} />
-                        {t('cart.continueShopping')}
-                    </Link>
-                </div>
+                <Link href={`/${locale}/products`} className="px-6 py-3 rounded-xl font-bold text-sm tracking-wider uppercase flex items-center justify-center gap-2 transition-all mx-auto" style={{ backgroundColor: 'var(--color-gold)', color: 'var(--color-bg)' }}>
+                    <ShoppingBag size={16} />{t('cart.continueShopping')}
+                </Link>
             </div>
         </div>
     );

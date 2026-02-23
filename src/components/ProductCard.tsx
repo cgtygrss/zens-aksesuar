@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
-import { ShoppingBag, Eye } from 'lucide-react';
+import { ShoppingBag } from 'lucide-react';
 import { useCartStore } from '@/store/cart';
 
 interface ProductCardProps {
@@ -40,10 +40,17 @@ export default function ProductCard({ product }: ProductCardProps) {
 
     return (
         <Link href={`/${locale}/products/${product._id}`} className="group block">
-            <div className="relative bg-[#111] rounded-2xl overflow-hidden border border-white/5 hover:border-[#d4a574]/30 transition-all duration-500 hover:shadow-xl hover:shadow-[#d4a574]/5">
+            <div
+                className="relative rounded-2xl overflow-hidden transition-all duration-500 hover:shadow-xl"
+                style={{
+                    backgroundColor: 'var(--color-bg-card)',
+                    border: '1px solid var(--color-border)',
+                    boxShadow: '0 1px 3px var(--color-shadow)',
+                }}
+            >
                 {/* Image */}
-                <div className="aspect-square bg-gradient-to-br from-[#1a1a1a] to-[#111] relative overflow-hidden">
-                    <div className="absolute inset-0 flex items-center justify-center text-[#d4a574]/20 text-6xl font-bold">
+                <div className="aspect-square relative overflow-hidden" style={{ background: 'linear-gradient(135deg, var(--color-bg-tertiary), var(--color-bg-card))' }}>
+                    <div className="absolute inset-0 flex items-center justify-center text-6xl font-bold" style={{ color: 'var(--color-gold-bg)' }}>
                         Z
                     </div>
                     {product.images[0] && (
@@ -61,7 +68,8 @@ export default function ProductCard({ product }: ProductCardProps) {
                         <button
                             onClick={handleAddToCart}
                             disabled={product.stock === 0}
-                            className="flex-1 bg-[#d4a574] hover:bg-[#e8c49a] text-[#0a0a0a] py-2.5 px-4 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
+                            className="flex-1 py-2.5 px-4 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
+                            style={{ backgroundColor: 'var(--color-gold)', color: 'var(--color-bg)' }}
                         >
                             <ShoppingBag size={16} />
                             {product.stock === 0 ? t('outOfStock') : t('addToCart')}
@@ -72,24 +80,24 @@ export default function ProductCard({ product }: ProductCardProps) {
                 {/* Info */}
                 <div className="p-5">
                     {categoryName && (
-                        <p className="text-[#d4a574]/60 text-xs tracking-widest uppercase mb-1.5">
+                        <p className="text-xs tracking-widest uppercase mb-1.5" style={{ color: 'var(--color-text-faint)' }}>
                             {categoryName}
                         </p>
                     )}
-                    <h3 className="text-white/90 font-medium text-sm group-hover:text-[#d4a574] transition-colors duration-300 line-clamp-2 mb-3">
+                    <h3 className="font-medium text-sm group-hover:opacity-80 transition-colors duration-300 line-clamp-2 mb-3" style={{ color: 'var(--color-text)' }}>
                         {name}
                     </h3>
                     <div className="flex items-center justify-between">
-                        <span className="text-[#d4a574] font-bold text-lg">
+                        <span className="font-bold text-lg" style={{ color: 'var(--color-gold)' }}>
                             ₺{product.price.toFixed(2)}
                         </span>
                         {product.stock > 0 ? (
-                            <span className="text-emerald-400/70 text-xs flex items-center gap-1">
-                                <span className="w-1.5 h-1.5 bg-emerald-400 rounded-full" />
+                            <span className="text-emerald-500 text-xs flex items-center gap-1">
+                                <span className="w-1.5 h-1.5 bg-emerald-500 rounded-full" />
                                 {t('inStock')}
                             </span>
                         ) : (
-                            <span className="text-red-400/70 text-xs">{t('outOfStock')}</span>
+                            <span className="text-red-400 text-xs">{t('outOfStock')}</span>
                         )}
                     </div>
                 </div>

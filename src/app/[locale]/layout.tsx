@@ -1,10 +1,10 @@
-import { NextIntlClientProvider } from 'next-intl';
 import { getMessages } from 'next-intl/server';
 import { Inter, Playfair_Display } from 'next/font/google';
 import { notFound } from 'next/navigation';
 import { routing } from '@/i18n/routing';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import { Providers } from '@/providers/Providers';
 import '../globals.css';
 
 const inter = Inter({
@@ -38,10 +38,10 @@ export default async function LocaleLayout({
     const messages = await getMessages();
 
     return (
-        <html lang={locale} className={`${inter.variable} ${playfair.variable}`}>
+        <html lang={locale} className={`${inter.variable} ${playfair.variable}`} suppressHydrationWarning>
             <head>
                 <meta name="viewport" content="width=device-width, initial-scale=1" />
-                <title>Zens Aksesuar | {locale === 'tr' ? 'Takı Parçaları & Aksesuarlar' : 'Jewelry Parts & Accessories'}</title>
+                <title>{locale === 'tr' ? 'Zens Aksesuar | Takı Parçaları & Aksesuarlar' : 'Zens Aksesuar | Jewelry Parts & Accessories'}</title>
                 <meta
                     name="description"
                     content={
@@ -51,12 +51,12 @@ export default async function LocaleLayout({
                     }
                 />
             </head>
-            <body className="bg-[#0a0a0a] text-white font-[family-name:var(--font-inter)] antialiased">
-                <NextIntlClientProvider messages={messages}>
+            <body className="font-[family-name:var(--font-inter)] antialiased">
+                <Providers messages={messages} locale={locale}>
                     <Header />
                     <main className="min-h-screen">{children}</main>
                     <Footer />
-                </NextIntlClientProvider>
+                </Providers>
             </body>
         </html>
     );

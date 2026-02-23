@@ -42,6 +42,12 @@ export default function ProductsPage() {
             .catch(() => setLoading(false));
     }, [selectedCategory, search, sort]);
 
+    const inputStyle = {
+        backgroundColor: 'var(--color-bg-input)',
+        border: '1px solid var(--color-border)',
+        color: 'var(--color-text)',
+    };
+
     return (
         <div className="pt-24 pb-16 px-4">
             <div className="max-w-7xl mx-auto">
@@ -53,16 +59,17 @@ export default function ProductsPage() {
                 </div>
 
                 {/* Filters Bar */}
-                <div className="flex flex-col md:flex-row gap-4 mb-10 p-6 bg-[#111] rounded-2xl border border-white/5">
+                <div className="flex flex-col md:flex-row gap-4 mb-10 p-6 rounded-2xl" style={{ backgroundColor: 'var(--color-bg-card)', border: '1px solid var(--color-border)' }}>
                     {/* Search */}
                     <div className="relative flex-1">
-                        <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-white/30" />
+                        <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2" style={{ color: 'var(--color-text-faint)' }} />
                         <input
                             type="text"
                             placeholder={t('common.search')}
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
-                            className="w-full bg-white/5 border border-white/10 rounded-xl pl-11 pr-4 py-3 text-white placeholder:text-white/30 focus:outline-none focus:border-[#d4a574]/50 transition-colors text-sm"
+                            className="w-full rounded-xl pl-11 pr-4 py-3 focus:outline-none transition-colors text-sm"
+                            style={inputStyle}
                         />
                     </div>
 
@@ -70,11 +77,12 @@ export default function ProductsPage() {
                     <select
                         value={selectedCategory}
                         onChange={(e) => setSelectedCategory(e.target.value)}
-                        className="bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white/70 focus:outline-none focus:border-[#d4a574]/50 transition-colors text-sm appearance-none cursor-pointer"
+                        className="rounded-xl px-4 py-3 focus:outline-none transition-colors text-sm appearance-none cursor-pointer"
+                        style={inputStyle}
                     >
                         <option value="">{t('product.allCategories')}</option>
                         {categories.map((cat) => (
-                            <option key={cat._id} value={cat._id} className="bg-[#111]">
+                            <option key={cat._id} value={cat._id}>
                                 {cat.name[locale as 'tr' | 'en']}
                             </option>
                         ))}
@@ -84,11 +92,12 @@ export default function ProductsPage() {
                     <select
                         value={sort}
                         onChange={(e) => setSort(e.target.value)}
-                        className="bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white/70 focus:outline-none focus:border-[#d4a574]/50 transition-colors text-sm appearance-none cursor-pointer"
+                        className="rounded-xl px-4 py-3 focus:outline-none transition-colors text-sm appearance-none cursor-pointer"
+                        style={inputStyle}
                     >
-                        <option value="createdAt" className="bg-[#111]">{t('product.sortByNewest')}</option>
-                        <option value="price" className="bg-[#111]">{t('product.sortByPrice')}</option>
-                        <option value="name" className="bg-[#111]">{t('product.sortByName')}</option>
+                        <option value="createdAt">{t('product.sortByNewest')}</option>
+                        <option value="price">{t('product.sortByPrice')}</option>
+                        <option value="name">{t('product.sortByName')}</option>
                     </select>
                 </div>
 
@@ -96,12 +105,12 @@ export default function ProductsPage() {
                 {loading ? (
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
                         {[...Array(8)].map((_, i) => (
-                            <div key={i} className="bg-[#111] rounded-2xl overflow-hidden animate-pulse">
-                                <div className="aspect-square bg-[#1a1a1a]" />
+                            <div key={i} className="rounded-2xl overflow-hidden animate-pulse" style={{ backgroundColor: 'var(--color-bg-card)' }}>
+                                <div className="aspect-square" style={{ backgroundColor: 'var(--color-bg-tertiary)' }} />
                                 <div className="p-5 space-y-3">
-                                    <div className="h-3 bg-[#1a1a1a] rounded w-1/3" />
-                                    <div className="h-4 bg-[#1a1a1a] rounded w-2/3" />
-                                    <div className="h-5 bg-[#1a1a1a] rounded w-1/4" />
+                                    <div className="h-3 rounded w-1/3" style={{ backgroundColor: 'var(--color-bg-tertiary)' }} />
+                                    <div className="h-4 rounded w-2/3" style={{ backgroundColor: 'var(--color-bg-tertiary)' }} />
+                                    <div className="h-5 rounded w-1/4" style={{ backgroundColor: 'var(--color-bg-tertiary)' }} />
                                 </div>
                             </div>
                         ))}
@@ -114,8 +123,8 @@ export default function ProductsPage() {
                     </div>
                 ) : (
                     <div className="text-center py-20">
-                        <SlidersHorizontal size={48} className="text-[#d4a574]/30 mx-auto mb-4" />
-                        <p className="text-white/40 text-lg">{t('product.noProducts')}</p>
+                        <SlidersHorizontal size={48} className="mx-auto mb-4" style={{ color: 'var(--color-text-faint)' }} />
+                        <p className="text-lg" style={{ color: 'var(--color-text-muted)' }}>{t('product.noProducts')}</p>
                     </div>
                 )}
             </div>

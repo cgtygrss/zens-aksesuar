@@ -36,7 +36,8 @@
         "free": "Free",
         "admin": "Admin Panel",
         "myOrders": "My Orders",
-        "myAccount": "My Account"
+        "myAccount": "My Account",
+        "profile": "My Profile"
     },
     "hero": {
         "title": "Handcrafted Jewelry Parts",

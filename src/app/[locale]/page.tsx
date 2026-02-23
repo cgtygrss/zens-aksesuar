@@ -13,8 +13,10 @@ export default function HomePage() {
     const t = useTranslations();
     const params = useParams();
     const locale = (params.locale as string) || 'tr';
-    const [products, setProducts] = useState([]);
-    const [categories, setCategories] = useState([]);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const [products, setProducts] = useState<any[]>([]);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const [categories, setCategories] = useState<any[]>([]);
 
     useEffect(() => {
         fetch('/api/products?featured=true&limit=6')
@@ -24,7 +26,7 @@ export default function HomePage() {
 
         fetch('/api/categories')
             .then((r) => r.json())
-            .then((d) => setCategories(d || []))
+            .then((d) => setCategories(Array.isArray(d) ? d.filter((c: { name?: unknown }) => c.name) : []))
             .catch(() => { });
     }, []);
 
@@ -34,41 +36,43 @@ export default function HomePage() {
             <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
                 {/* Background */}
                 <div className="absolute inset-0">
-                    <div className="absolute inset-0 bg-gradient-to-br from-[#0a0a0a] via-[#111] to-[#0a0a0a]" />
-                    <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-[#d4a574]/5 rounded-full blur-3xl" />
-                    <div className="absolute bottom-1/4 right-1/4 w-[500px] h-[500px] bg-[#d4a574]/3 rounded-full blur-3xl" />
-                    <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_0%,#0a0a0a_70%)]" />
+                    <div className="absolute inset-0" style={{ background: 'linear-gradient(135deg, var(--color-bg), var(--color-bg-tertiary), var(--color-bg))' }} />
+                    <div className="absolute top-1/4 left-1/4 w-96 h-96 rounded-full blur-3xl" style={{ backgroundColor: 'var(--color-gold-bg)' }} />
+                    <div className="absolute bottom-1/4 right-1/4 w-[500px] h-[500px] rounded-full blur-3xl" style={{ backgroundColor: 'var(--color-gold-bg)' }} />
+                    <div className="absolute inset-0" style={{ background: 'radial-gradient(circle at center, transparent 0%, var(--color-bg) 70%)' }} />
                 </div>
 
                 {/* Decorative lines */}
-                <div className="absolute top-0 left-1/2 w-[1px] h-32 bg-gradient-to-b from-transparent to-[#d4a574]/20" />
-                <div className="absolute bottom-0 left-1/2 w-[1px] h-32 bg-gradient-to-t from-transparent to-[#d4a574]/20" />
+                <div className="absolute top-0 left-1/2 w-[1px] h-32" style={{ background: 'linear-gradient(to bottom, transparent, var(--color-gold-bg))' }} />
+                <div className="absolute bottom-0 left-1/2 w-[1px] h-32" style={{ background: 'linear-gradient(to top, transparent, var(--color-gold-bg))' }} />
 
                 <div className="relative max-w-5xl mx-auto px-4 text-center z-10 pt-20">
-                    <div className="inline-flex items-center gap-2 bg-[#d4a574]/10 border border-[#d4a574]/20 rounded-full px-5 py-2 mb-8 animate-fade-in">
-                        <Sparkles size={14} className="text-[#d4a574]" />
-                        <span className="text-[#d4a574] text-sm tracking-wider">{t('hero.subtitle')}</span>
+                    <div className="inline-flex items-center gap-2 rounded-full px-5 py-2 mb-8 animate-fade-in" style={{ backgroundColor: 'var(--color-gold-bg)', border: '1px solid var(--color-gold-bg-hover)' }}>
+                        <Sparkles size={14} style={{ color: 'var(--color-gold)' }} />
+                        <span className="text-sm tracking-wider" style={{ color: 'var(--color-gold)' }}>{t('hero.subtitle')}</span>
                     </div>
 
                     <h1 className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-bold mb-6 animate-fade-in-up" style={{ fontFamily: 'var(--font-playfair)' }}>
                         <span className="text-gold-gradient">{t('hero.title')}</span>
                     </h1>
 
-                    <p className="text-white/50 text-lg md:text-xl max-w-2xl mx-auto mb-12 animate-fade-in leading-relaxed" style={{ animationDelay: '0.2s' }}>
+                    <p className="text-lg md:text-xl max-w-2xl mx-auto mb-12 animate-fade-in leading-relaxed" style={{ color: 'var(--color-text-muted)', animationDelay: '0.2s' }}>
                         {t('hero.description')}
                     </p>
 
                     <div className="flex flex-col sm:flex-row items-center justify-center gap-4 animate-fade-in" style={{ animationDelay: '0.4s' }}>
                         <Link
                             href={`/${locale}/products`}
-                            className="group bg-[#d4a574] hover:bg-[#e8c49a] text-[#0a0a0a] px-8 py-4 rounded-xl font-bold text-sm tracking-wider uppercase flex items-center gap-3 transition-all duration-300 hover:shadow-xl hover:shadow-[#d4a574]/20 hover:-translate-y-0.5"
+                            className="group px-8 py-4 rounded-xl font-bold text-sm tracking-wider uppercase flex items-center gap-3 transition-all duration-300 hover:opacity-90 hover:-translate-y-0.5"
+                            style={{ backgroundColor: 'var(--color-gold)', color: 'var(--color-bg)', boxShadow: '0 4px 20px var(--color-shadow-gold)' }}
                         >
                             {t('hero.cta')}
                             <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
                         </Link>
                         <Link
                             href={`/${locale}/products`}
-                            className="text-white/60 hover:text-[#d4a574] px-8 py-4 rounded-xl font-medium text-sm tracking-wider uppercase border border-white/10 hover:border-[#d4a574]/30 transition-all duration-300"
+                            className="px-8 py-4 rounded-xl font-medium text-sm tracking-wider uppercase transition-all duration-300"
+                            style={{ color: 'var(--color-text-muted)', border: '1px solid var(--color-border)' }}
                         >
                             {t('hero.ctaSecondary')}
                         </Link>
@@ -76,22 +80,18 @@ export default function HomePage() {
 
                     {/* Trust badges */}
                     <div className="mt-20 grid grid-cols-3 gap-8 max-w-lg mx-auto animate-fade-in" style={{ animationDelay: '0.6s' }}>
-                        <div className="text-center">
-                            <Shield size={24} className="text-[#d4a574]/60 mx-auto mb-2" />
-                            <p className="text-white/30 text-xs tracking-wider uppercase">
-                                {locale === 'tr' ? 'Güvenli Ödeme' : 'Secure Payment'}
-                            </p>
-                        </div>
-                        <div className="text-center">
-                            <Truck size={24} className="text-[#d4a574]/60 mx-auto mb-2" />
-                            <p className="text-white/30 text-xs tracking-wider uppercase">DHL Express</p>
-                        </div>
-                        <div className="text-center">
-                            <Star size={24} className="text-[#d4a574]/60 mx-auto mb-2" />
-                            <p className="text-white/30 text-xs tracking-wider uppercase">
-                                {locale === 'tr' ? 'Premium Kalite' : 'Premium Quality'}
-                            </p>
-                        </div>
+                        {[
+                            { icon: Shield, label: locale === 'tr' ? 'Güvenli Ödeme' : 'Secure Payment' },
+                            { icon: Truck, label: 'DHL Express' },
+                            { icon: Star, label: locale === 'tr' ? 'Premium Kalite' : 'Premium Quality' },
+                        ].map((badge) => (
+                            <div key={badge.label} className="text-center">
+                                <badge.icon size={24} className="mx-auto mb-2" style={{ color: 'var(--color-gold)' }} />
+                                <p className="text-xs tracking-wider uppercase" style={{ color: 'var(--color-text-faint)' }}>
+                                    {badge.label}
+                                </p>
+                            </div>
+                        ))}
                     </div>
                 </div>
             </section>
@@ -103,7 +103,7 @@ export default function HomePage() {
                         <h2 className="text-3xl md:text-4xl font-bold mb-3" style={{ fontFamily: 'var(--font-playfair)' }}>
                             <span className="text-gold-gradient">{t('categories.title')}</span>
                         </h2>
-                        <p className="text-white/40">{t('categories.subtitle')}</p>
+                        <p style={{ color: 'var(--color-text-muted)' }}>{t('categories.subtitle')}</p>
                     </div>
                     <div className="grid grid-cols-2 md:grid-cols-3 gap-4 md:gap-6">
                         {categories.map((cat: { _id: string; name: { tr: string; en: string }; slug: string; image: string }) => (
@@ -114,18 +114,19 @@ export default function HomePage() {
             </section>
 
             {/* Featured Products */}
-            <section className="py-24 px-4 bg-[#050505]">
+            <section className="py-24 px-4" style={{ backgroundColor: 'var(--color-bg-secondary)' }}>
                 <div className="max-w-7xl mx-auto">
                     <div className="flex items-center justify-between mb-16">
                         <div>
                             <h2 className="text-3xl md:text-4xl font-bold mb-3" style={{ fontFamily: 'var(--font-playfair)' }}>
                                 <span className="text-gold-gradient">{t('featured.title')}</span>
                             </h2>
-                            <p className="text-white/40">{t('featured.subtitle')}</p>
+                            <p style={{ color: 'var(--color-text-muted)' }}>{t('featured.subtitle')}</p>
                         </div>
                         <Link
                             href={`/${locale}/products`}
-                            className="text-[#d4a574] hover:text-[#e8c49a] text-sm tracking-wider uppercase flex items-center gap-2 transition-colors"
+                            className="text-sm tracking-wider uppercase flex items-center gap-2 transition-colors"
+                            style={{ color: 'var(--color-gold)' }}
                         >
                             {t('common.viewAll')}
                             <ArrowRight size={16} />
@@ -138,11 +139,11 @@ export default function HomePage() {
                     </div>
                     {products.length === 0 && (
                         <div className="text-center py-20">
-                            <Sparkles size={48} className="text-[#d4a574]/30 mx-auto mb-4" />
-                            <p className="text-white/30">
+                            <Sparkles size={48} className="mx-auto mb-4" style={{ color: 'var(--color-text-faint)' }} />
+                            <p style={{ color: 'var(--color-text-faint)' }}>
                                 {locale === 'tr' ? 'Ürünler yükleniyor veya henüz eklenmemiş...' : 'Loading products or none added yet...'}
                             </p>
-                            <p className="text-white/20 text-sm mt-2">
+                            <p className="text-sm mt-2" style={{ color: 'var(--color-text-faint)' }}>
                                 {locale === 'tr' ? 'Veritabanını doldurmak için /api/seed adresine POST isteği gönderin.' : 'Send a POST request to /api/seed to populate the database.'}
                             </p>
                         </div>

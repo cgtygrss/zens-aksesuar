@@ -17,15 +17,12 @@ export default function Newsletter() {
     };
 
     return (
-        <section className="relative py-24 overflow-hidden">
-            <div className="absolute inset-0 bg-gradient-to-r from-[#d4a574]/10 via-[#0a0a0a] to-[#d4a574]/10" />
-            <div className="absolute inset-0 bg-[url('/images/pattern.png')] opacity-5" />
-
+        <section className="relative py-24 overflow-hidden" style={{ background: 'linear-gradient(90deg, var(--color-gold-bg), var(--color-bg), var(--color-gold-bg))' }}>
             <div className="relative max-w-2xl mx-auto px-4 text-center">
-                <h2 className="text-3xl md:text-4xl font-bold text-white mb-3">
+                <h2 className="text-3xl md:text-4xl font-bold mb-3" style={{ color: 'var(--color-text)' }}>
                     {t('title')}
                 </h2>
-                <p className="text-white/50 mb-8">{t('subtitle')}</p>
+                <p className="mb-8" style={{ color: 'var(--color-text-muted)' }}>{t('subtitle')}</p>
 
                 <form onSubmit={handleSubmit} className="flex gap-3 max-w-md mx-auto">
                     <input
@@ -34,11 +31,17 @@ export default function Newsletter() {
                         onChange={(e) => setEmail(e.target.value)}
                         placeholder={t('placeholder')}
                         required
-                        className="flex-1 bg-white/5 border border-white/10 rounded-xl px-5 py-3.5 text-white placeholder:text-white/30 focus:outline-none focus:border-[#d4a574]/50 transition-colors"
+                        className="flex-1 rounded-xl px-5 py-3.5 focus:outline-none transition-colors"
+                        style={{
+                            backgroundColor: 'var(--color-bg-input)',
+                            border: '1px solid var(--color-border)',
+                            color: 'var(--color-text)',
+                        }}
                     />
                     <button
                         type="submit"
-                        className="bg-[#d4a574] hover:bg-[#e8c49a] text-[#0a0a0a] px-6 py-3.5 rounded-xl font-semibold flex items-center gap-2 transition-all duration-300 hover:shadow-lg hover:shadow-[#d4a574]/20"
+                        className="px-6 py-3.5 rounded-xl font-semibold flex items-center gap-2 transition-all duration-300 hover:opacity-90"
+                        style={{ backgroundColor: 'var(--color-gold)', color: 'var(--color-bg)' }}
                     >
                         {subscribed ? <CheckCircle size={18} /> : <Send size={18} />}
                         <span className="hidden sm:inline">

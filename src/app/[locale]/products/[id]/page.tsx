@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { ShoppingBag, Minus, Plus, ArrowLeft, Package, Ruler, Scale } from 'lucide-react';
+import { ShoppingBag, Minus, Plus, ArrowLeft, Package, Scale } from 'lucide-react';
 import Link from 'next/link';
 import { useCartStore } from '@/store/cart';
 
@@ -43,7 +43,7 @@ export default function ProductDetailPage() {
     if (!product) {
         return (
             <div className="pt-24 pb-16 px-4 min-h-screen flex items-center justify-center">
-                <div className="animate-pulse text-[#d4a574]">{t('common.loading')}</div>
+                <div className="animate-pulse" style={{ color: 'var(--color-gold)' }}>{t('common.loading')}</div>
             </div>
         );
     }
@@ -56,15 +56,15 @@ export default function ProductDetailPage() {
         <div className="pt-24 pb-16 px-4">
             <div className="max-w-6xl mx-auto">
                 {/* Back */}
-                <Link href={`/${locale}/products`} className="inline-flex items-center gap-2 text-white/40 hover:text-[#d4a574] transition-colors mb-8 text-sm">
+                <Link href={`/${locale}/products`} className="inline-flex items-center gap-2 transition-colors mb-8 text-sm" style={{ color: 'var(--color-text-muted)' }}>
                     <ArrowLeft size={16} />
                     {t('common.back')}
                 </Link>
 
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
                     {/* Image */}
-                    <div className="relative aspect-square bg-[#111] rounded-3xl overflow-hidden border border-white/5">
-                        <div className="absolute inset-0 flex items-center justify-center text-[#d4a574]/10 text-9xl font-bold">
+                    <div className="relative aspect-square rounded-3xl overflow-hidden" style={{ backgroundColor: 'var(--color-bg-card)', border: '1px solid var(--color-border)' }}>
+                        <div className="absolute inset-0 flex items-center justify-center text-9xl font-bold" style={{ color: 'var(--color-gold-bg)' }}>
                             Z
                         </div>
                         {product.images?.[0] && (
@@ -75,57 +75,49 @@ export default function ProductDetailPage() {
                     {/* Info */}
                     <div className="flex flex-col justify-center">
                         {categoryName && (
-                            <span className="text-[#d4a574]/60 text-xs tracking-[0.2em] uppercase mb-3">
+                            <span className="text-xs tracking-[0.2em] uppercase mb-3" style={{ color: 'var(--color-text-faint)' }}>
                                 {categoryName}
                             </span>
                         )}
 
-                        <h1 className="text-3xl md:text-4xl font-bold text-white mb-4" style={{ fontFamily: 'var(--font-playfair)' }}>
+                        <h1 className="text-3xl md:text-4xl font-bold mb-4" style={{ fontFamily: 'var(--font-playfair)', color: 'var(--color-text)' }}>
                             {name}
                         </h1>
 
-                        <p className="text-white/50 leading-relaxed mb-8">{description}</p>
+                        <p className="leading-relaxed mb-8" style={{ color: 'var(--color-text-muted)' }}>{description}</p>
 
                         {/* Price */}
                         <div className="mb-8">
-                            <span className="text-4xl font-bold text-[#d4a574]">₺{product.price.toFixed(2)}</span>
+                            <span className="text-4xl font-bold" style={{ color: 'var(--color-gold)' }}>₺{product.price.toFixed(2)}</span>
                         </div>
 
                         {/* Specs */}
                         <div className="grid grid-cols-3 gap-4 mb-8">
-                            <div className="bg-[#111] rounded-xl p-4 border border-white/5 text-center">
-                                <Package size={18} className="text-[#d4a574] mx-auto mb-2" />
-                                <p className="text-white/30 text-xs uppercase tracking-wider mb-1">{t('product.sku')}</p>
-                                <p className="text-white/80 text-sm font-medium">{product.sku}</p>
-                            </div>
-                            <div className="bg-[#111] rounded-xl p-4 border border-white/5 text-center">
-                                <Scale size={18} className="text-[#d4a574] mx-auto mb-2" />
-                                <p className="text-white/30 text-xs uppercase tracking-wider mb-1">{t('product.weight')}</p>
-                                <p className="text-white/80 text-sm font-medium">{product.weight}g</p>
-                            </div>
-                            <div className="bg-[#111] rounded-xl p-4 border border-white/5 text-center">
-                                <div className={`w-2 h-2 rounded-full mx-auto mb-2 ${product.stock > 0 ? 'bg-emerald-400' : 'bg-red-400'}`} />
-                                <p className="text-white/30 text-xs uppercase tracking-wider mb-1">
-                                    {locale === 'tr' ? 'Stok' : 'Stock'}
-                                </p>
-                                <p className="text-white/80 text-sm font-medium">{product.stock}</p>
-                            </div>
+                            {[
+                                { icon: Package, label: t('product.sku'), value: product.sku },
+                                { icon: Scale, label: t('product.weight'), value: `${product.weight}g` },
+                                { icon: null, label: locale === 'tr' ? 'Stok' : 'Stock', value: product.stock },
+                            ].map((spec) => (
+                                <div key={spec.label} className="rounded-xl p-4 text-center" style={{ backgroundColor: 'var(--color-bg-card)', border: '1px solid var(--color-border)' }}>
+                                    {spec.icon ? (
+                                        <spec.icon size={18} className="mx-auto mb-2" style={{ color: 'var(--color-gold)' }} />
+                                    ) : (
+                                        <div className={`w-2 h-2 rounded-full mx-auto mb-2 ${product.stock > 0 ? 'bg-emerald-400' : 'bg-red-400'}`} />
+                                    )}
+                                    <p className="text-xs uppercase tracking-wider mb-1" style={{ color: 'var(--color-text-faint)' }}>{spec.label}</p>
+                                    <p className="text-sm font-medium" style={{ color: 'var(--color-text-secondary)' }}>{spec.value}</p>
+                                </div>
+                            ))}
                         </div>
 
                         {/* Quantity + Add to Cart */}
                         <div className="flex items-center gap-4 mb-4">
-                            <div className="flex items-center bg-[#111] rounded-xl border border-white/10 overflow-hidden">
-                                <button
-                                    onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                                    className="px-4 py-3 text-white/50 hover:text-[#d4a574] transition-colors"
-                                >
+                            <div className="flex items-center rounded-xl overflow-hidden" style={{ backgroundColor: 'var(--color-bg-card)', border: '1px solid var(--color-border)' }}>
+                                <button onClick={() => setQuantity(Math.max(1, quantity - 1))} className="px-4 py-3 transition-colors" style={{ color: 'var(--color-text-muted)' }}>
                                     <Minus size={16} />
                                 </button>
-                                <span className="px-4 py-3 text-white font-medium min-w-[48px] text-center">{quantity}</span>
-                                <button
-                                    onClick={() => setQuantity(Math.min(product.stock, quantity + 1))}
-                                    className="px-4 py-3 text-white/50 hover:text-[#d4a574] transition-colors"
-                                >
+                                <span className="px-4 py-3 font-medium min-w-[48px] text-center" style={{ color: 'var(--color-text)' }}>{quantity}</span>
+                                <button onClick={() => setQuantity(Math.min(product.stock, quantity + 1))} className="px-4 py-3 transition-colors" style={{ color: 'var(--color-text-muted)' }}>
                                     <Plus size={16} />
                                 </button>
                             </div>
@@ -133,7 +125,8 @@ export default function ProductDetailPage() {
                             <button
                                 onClick={handleAddToCart}
                                 disabled={product.stock === 0}
-                                className="flex-1 bg-[#d4a574] hover:bg-[#e8c49a] text-[#0a0a0a] py-3.5 px-6 rounded-xl font-bold text-sm tracking-wider uppercase flex items-center justify-center gap-3 transition-all duration-300 hover:shadow-lg hover:shadow-[#d4a574]/20 disabled:opacity-50 disabled:cursor-not-allowed"
+                                className="flex-1 py-3.5 px-6 rounded-xl font-bold text-sm tracking-wider uppercase flex items-center justify-center gap-3 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
+                                style={{ backgroundColor: 'var(--color-gold)', color: 'var(--color-bg)' }}
                             >
                                 <ShoppingBag size={18} />
                                 {added ? t('product.addedToCart') : product.stock === 0 ? t('common.outOfStock') : t('common.addToCart')}
