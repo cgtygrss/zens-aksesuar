@@ -1,12 +1,8 @@
-<img src="docs/portfolio-cover.webp" alt="Concept illustration for Zens Jewelry" width="180" align="right" />
-
 # Zens Jewelry
 
 A multilingual jewelry storefront with product discovery, customer accounts and a configurable jewelry-building experience.
 
 **Next.js · TypeScript · tRPC · MongoDB · Tailwind CSS**
-
-<br clear="all" />
 
 ## Experience
 
